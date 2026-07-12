@@ -1,0 +1,90 @@
+{
+  "ce95c31c9012f5fdd8ea39ab3b1e4a36": {
+    "id": "ce95c31c9012f5fdd8ea39ab3b1e4a36",
+    "email": "user@example.com",
+    "name": "John Doe",
+    "phone": "+1234567890",
+    "source": "email",
+    "verificationToken": "e32eacf10d1e2822d80b57a09f348c57bef54d875af500d7c33f1c5df2fe8641",
+    "verified": true,
+    "createdAt": "2026-07-12T14:40:30.185Z",
+    "updatedAt": "2026-07-12T14:40:36.851Z"
+  },
+  "3214e2ec36bdeb139615dc2a3ee0b605": {
+    "id": "3214e2ec36bdeb139615dc2a3ee0b605",
+    "email": "test@example.com",
+    "name": "Jane Smith",
+    "phone": "+1987654321",
+    "source": "email",
+    "verificationToken": "406a672b9c23a8e38960855634641f1df018548b0eeb4b571775eedcc5dcf3c7",
+    "verified": true,
+    "createdAt": "2026-07-12T14:43:09.662Z",
+    "updatedAt": "2026-07-12T14:43:15.776Z"
+  },
+  "1c3c2dec1fa340961525264794305b52": {
+    "id": "1c3c2dec1fa340961525264794305b52",
+    "email": "yma32071@pioneers.edu.ps",
+    "name": "Yamin Awartani",
+    "phone": "+1 9876457887467385678453",
+    "source": "email",
+    "verificationToken": "d32cf4c3221c1fed8bf8894fc884a57981d2758e411c6c9697cc65031f90248d",
+    "verified": false,
+    "createdAt": "2026-07-12T14:43:17.058Z",
+    "updatedAt": "2026-07-12T14:43:17.058Z"
+  },
+  "e13c89cabdfbbcc3947498cf4938c6ab": {
+    "id": "e13c89cabdfbbcc3947498cf4938c6ab",
+    "email": "newuser@example.com",
+    "name": "Bob Wilson",
+    "phone": "+1555123456",
+    "source": "email",
+    "verificationToken": "54b8847d5b6b3a859ba4e4c48d2baed9e7ff92e67d066a5c0ae583e948e2a3db",
+    "verified": false,
+    "createdAt": "2026-07-12T15:01:20.514Z",
+    "updatedAt": "2026-07-12T15:01:20.514Z"
+  },
+  "e5940de5212cd3134f17438599fbc9bc": {
+    "id": "e5940de5212cd3134f17438599fbc9bc",
+    "email": "verified@test.com",
+    "name": "Charlie Brown",
+    "phone": "+1222333444",
+    "source": "email",
+    "verificationToken": "91656433ab95eaf6e35a063c5b5c0f50b3240d609ebdb95541a669f37de902b3",
+    "verified": false,
+    "createdAt": "2026-07-12T15:02:06.298Z",
+    "updatedAt": "2026-07-12T15:02:06.298Z"
+  },
+  "39ffe26e0965863d3fa1f23a1fdfd5a4": {
+    "id": "39ffe26e0965863d3fa1f23a1fdfd5a4",
+    "email": "lma35032@pioneers.edu.ps",
+    "name": "Yamin Deisenberg",
+    "phone": "",
+    "source": "email",
+    "verificationToken": "abf138ce98c19a3b36714f12fe1715298dfe1ced622690319cc06c499155ab86",
+    "verified": false,
+    "createdAt": "2026-07-12T15:02:36.477Z",
+    "updatedAt": "2026-07-12T15:02:36.477Z"
+  },
+  "6612479bd99e3f61f0fa03bd1bfc235b": {
+    "id": "6612479bd99e3f61f0fa03bd1bfc235b",
+    "email": "student@pioneers.edu.ps",
+    "name": "Test Student",
+    "phone": "+970599123456",
+    "source": "email",
+    "verificationToken": "5d7cdfc1343da2cf53f8503b8531353957baeb43f492b6a14760401fac6c5698",
+    "verified": true,
+    "createdAt": "2026-07-12T15:04:52.111Z",
+    "updatedAt": "2026-07-12T15:05:04.183Z"
+  },
+  "fad0163f2de2a1c35b8cd704c1752539": {
+    "id": "fad0163f2de2a1c35b8cd704c1752539",
+    "email": "newuser@test.com",
+    "name": "New User",
+    "phone": "+9876543210",
+    "source": "email",
+    "verificationToken": "15578d1b91878326c5d0e99ce62c4d575f7f0f3943a0ffd6c8302b3bf47dc39f",
+    "verified": false,
+    "createdAt": "2026-07-12T15:11:02.619Z",
+    "updatedAt": "2026-07-12T15:11:02.620Z"
+  }
+}

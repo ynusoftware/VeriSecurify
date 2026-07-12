@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VeriSecurify - Secure Account Verification</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="verification-container">
+    <div class="verification-sidebar">
+      <div class="security-badge">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 240" class="logo">
+          <defs>
+            <linearGradient id="shieldGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" style="stop-color:#1e5ba8;stop-opacity:1" />
+              <stop offset="100%" style="stop-color:#0d3f7a;stop-opacity:1" />
+            </linearGradient>
+          </defs>
+          <path d="M 50 20 L 50 80 Q 50 140 100 180 Q 150 140 150 80 L 150 20 Z" fill="url(#shieldGradient)" stroke="#000" stroke-width="2"/>
+          <circle cx="100" cy="70" r="35" fill="#22c55e" stroke="#000" stroke-width="2"/>
+          <path d="M 100 50 L 100 90" stroke="#888" stroke-width="3"/>
+          <path d="M 100 90 L 100 110" stroke="#fbbf24" stroke-width="4"/>
+          <ellipse cx="100" cy="105" rx="18" ry="8" fill="#fbbf24" stroke="#000" stroke-width="1.5"/>
+          <circle cx="85" cy="50" r="6" fill="#fbbf24" stroke="#000" stroke-width="1"/>
+          <circle cx="115" cy="50" r="6" fill="#fbbf24" stroke="#000" stroke-width="1"/>
+          <path d="M 60 90 Q 50 110 55 130" stroke="#8b4513" stroke-width="4" fill="none" stroke-linecap="round"/>
+          <path d="M 140 90 Q 150 110 145 130" stroke="#8b4513" stroke-width="4" fill="none" stroke-linecap="round"/>
+          <circle cx="56" cy="130" r="5" fill="#fbbf24" stroke="#000" stroke-width="1"/>
+          <circle cx="144" cy="130" r="5" fill="#fbbf24" stroke="#000" stroke-width="1"/>
+        </svg>
+        <h1>VeriSecurify</h1>
+        <p>To Protect and Secure</p>
+      </div>
+      <div class="security-features">
+        <div class="feature">
+          <span class="icon">🔒</span>
+          <h3>End-to-End Encryption</h3>
+        </div>
+        <div class="feature">
+          <span class="icon">✓</span>
+          <h3>Email Verified</h3>
+        </div>
+        <div class="feature">
+          <span class="icon">📍</span>
+          <h3>IP Tracked</h3>
+        </div>
+      </div>
+    </div>
+
+    <div class="verification-form-container">
+      <div id="step1" class="verification-step active">
+        <div class="step-indicator">
+          <div class="step-dot">1</div>
+          <p>Create Account</p>
+        </div>
+        
+        <h2>Account Registration</h2>
+        <p class="step-description">Provide your information to begin verification</p>
+
+        <form id="registrationForm">
+          <div class="input-group">
+            <label>Email Address</label>
+            <input type="email" id="email" name="email" required placeholder="user@example.com">
+            <span class="input-icon">📧</span>
+          </div>
+
+          <div class="input-group">
+            <label>Full Name</label>
+            <input type="text" id="name" name="name" required placeholder="John Doe">
+            <span class="input-icon">👤</span>
+          </div>
+
+          <div class="input-group">
+            <label>Phone Number (Optional)</label>
+            <input type="tel" id="phone" name="phone" placeholder="+1 (555) 123-4567">
+            <span class="input-icon">📱</span>
+          </div>
+
+          <button type="submit" class="btn-verify">
+            <span>Send Verification Email</span>
+            <span class="btn-arrow">→</span>
+          </button>
+        </form>
+      </div>
+
+      <div id="step2" class="verification-step hidden">
+        <div class="step-indicator">
+          <div class="step-dot">2</div>
+          <p>Verify Email</p>
+        </div>
+
+        <h2>Check Your Email</h2>
+        <p class="step-description">We've sent a verification link to <strong id="emailDisplay"></strong></p>
+
+        <div class="email-status">
+          <div class="email-icon">📬</div>
+          <p>Click the verification link in your email or paste your token below:</p>
+        </div>
+
+        <div class="input-group">
+          <label>Verification Token</label>
+          <input type="text" id="verificationToken" placeholder="Paste your token here" required>
+        </div>
+
+        <button type="button" class="btn-verify" onclick="verifyEmail()">
+          <span>Verify Account</span>
+          <span class="btn-arrow">✓</span>
+        </button>
+
+        <button type="button" class="btn-secondary" onclick="goBack()">Back to Registration</button>
+      </div>
+
+      <div id="step3" class="verification-step hidden">
+        <div class="step-indicator success">
+          <div class="step-dot">✓</div>
+          <p>Complete</p>
+        </div>
+
+        <h2>Verification Successful!</h2>
+        <p class="step-description">Your account has been verified and secured</p>
+
+        <div class="success-card">
+          <div class="success-icon">🎉</div>
+          <div class="success-details">
+            <p><strong>Email:</strong> <span id="successEmail"></span></p>
+            <p><strong>User ID:</strong> <span id="successId"></span></p>
+            <p><strong>Status:</strong> <span class="badge-verified">Verified</span></p>
+          </div>
+        </div>
+
+        <button type="button" class="btn-verify" onclick="startOver()">Create Another Account</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="errorNotification" class="error-notification hidden">
+    <p id="errorText"></p>
+    <button onclick="closeError()">×</button>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

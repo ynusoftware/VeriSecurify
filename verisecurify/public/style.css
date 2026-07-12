@@ -1,0 +1,385 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', sans-serif;
+  background: #f5f6f7;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.verification-container {
+  display: flex;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.12);
+  max-width: 900px;
+  width: 100%;
+  overflow: hidden;
+}
+
+.verification-sidebar {
+  background: linear-gradient(135deg, #1e5ba8 0%, #0d3f7a 100%);
+  color: white;
+  padding: 60px 40px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-width: 300px;
+}
+
+.security-badge {
+  text-align: center;
+}
+
+.logo {
+  width: 120px;
+  height: 140px;
+  margin: 0 auto 20px;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.2));
+}
+
+.security-badge h1 {
+  font-size: 28px;
+  font-weight: 700;
+  margin: 20px 0 5px;
+  letter-spacing: -0.5px;
+}
+
+.security-badge p {
+  font-size: 13px;
+  opacity: 0.85;
+  font-style: italic;
+}
+
+.security-features {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  margin-top: 40px;
+}
+
+.feature {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.feature .icon {
+  font-size: 24px;
+  min-width: 30px;
+  text-align: center;
+}
+
+.feature h3 {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.verification-form-container {
+  flex: 1;
+  padding: 60px 50px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.verification-step {
+  animation: fadeIn 0.3s ease;
+}
+
+.verification-step.hidden {
+  display: none;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.step-indicator {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 30px;
+}
+
+.step-dot {
+  width: 40px;
+  height: 40px;
+  background: linear-gradient(135deg, #1e5ba8 0%, #0d3f7a 100%);
+  color: white;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 18px;
+}
+
+.step-indicator.success .step-dot {
+  background: #22c55e;
+}
+
+.step-indicator p {
+  font-size: 13px;
+  color: #666;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.verification-step h2 {
+  font-size: 28px;
+  color: #1a1a1a;
+  margin-bottom: 8px;
+  font-weight: 700;
+}
+
+.step-description {
+  font-size: 14px;
+  color: #666;
+  margin-bottom: 30px;
+  line-height: 1.6;
+}
+
+.input-group {
+  position: relative;
+  margin-bottom: 20px;
+}
+
+.input-group label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 8px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.input-group input {
+  width: 100%;
+  padding: 12px 15px 12px 15px;
+  border: 2px solid #e5e7eb;
+  border-radius: 6px;
+  font-size: 14px;
+  transition: all 0.3s ease;
+  background: #fafbfc;
+}
+
+.input-group input:focus {
+  outline: none;
+  border-color: #1e5ba8;
+  background: white;
+  box-shadow: 0 0 0 3px rgba(30, 91, 168, 0.1);
+}
+
+.input-icon {
+  position: absolute;
+  right: 12px;
+  top: 37px;
+  font-size: 18px;
+  pointer-events: none;
+  opacity: 0.5;
+}
+
+.email-status {
+  background: #f0f4ff;
+  border: 2px solid #e5e7ff;
+  border-radius: 8px;
+  padding: 25px;
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.email-icon {
+  font-size: 40px;
+  margin-bottom: 12px;
+}
+
+.email-status p {
+  font-size: 14px;
+  color: #555;
+  line-height: 1.6;
+}
+
+#emailDisplay {
+  color: #1e5ba8;
+  font-weight: 700;
+}
+
+.btn-verify,
+.btn-secondary {
+  padding: 14px 24px;
+  border: none;
+  border-radius: 6px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.btn-verify {
+  background: linear-gradient(135deg, #1e5ba8 0%, #0d3f7a 100%);
+  color: white;
+  width: 100%;
+}
+
+.btn-verify:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 16px rgba(30, 91, 168, 0.25);
+}
+
+.btn-verify:active {
+  transform: translateY(0);
+}
+
+.btn-arrow {
+  font-size: 18px;
+}
+
+.btn-secondary {
+  background: #f0f0f0;
+  color: #333;
+  width: 100%;
+  margin-top: 12px;
+}
+
+.btn-secondary:hover {
+  background: #e5e5e5;
+}
+
+.success-card {
+  background: linear-gradient(135deg, #f0fdf4 0%, #f0fdf4 100%);
+  border: 2px solid #22c55e;
+  border-radius: 8px;
+  padding: 30px;
+  margin: 30px 0;
+  display: flex;
+  gap: 20px;
+  align-items: flex-start;
+}
+
+.success-icon {
+  font-size: 50px;
+  min-width: 60px;
+  text-align: center;
+}
+
+.success-details {
+  flex: 1;
+}
+
+.success-details p {
+  font-size: 14px;
+  color: #333;
+  margin-bottom: 12px;
+  line-height: 1.6;
+}
+
+.success-details strong {
+  color: #1a1a1a;
+  font-weight: 700;
+}
+
+.badge-verified {
+  display: inline-block;
+  background: #22c55e;
+  color: white;
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.error-notification {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  background: #fee2e2;
+  border: 2px solid #fca5a5;
+  color: #991b1b;
+  padding: 16px 20px;
+  border-radius: 6px;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  max-width: 400px;
+  animation: slideIn 0.3s ease;
+}
+
+.error-notification.hidden {
+  display: none;
+}
+
+.error-notification button {
+  background: none;
+  border: none;
+  color: #fca5a5;
+  font-size: 24px;
+  cursor: pointer;
+  padding: 0;
+  line-height: 1;
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateX(100px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@media (max-width: 768px) {
+  .verification-container {
+    flex-direction: column;
+  }
+
+  .verification-sidebar {
+    min-width: auto;
+    padding: 40px 30px;
+  }
+
+  .logo {
+    width: 100px;
+    height: 120px;
+  }
+
+  .security-badge h1 {
+    font-size: 24px;
+  }
+
+  .verification-form-container {
+    padding: 40px 30px;
+  }
+
+  .verification-step h2 {
+    font-size: 24px;
+  }
+}
