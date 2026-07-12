@@ -9,4 +9,4 @@ This is built from ```JSON```, ```Lua```, and some others.
 
 ## How to use?
 
-`IN PROGRESS TO USE IN SITES`.
+Read the ```API_INTEGRATION.md``` file to implement my API to your website for safety.
