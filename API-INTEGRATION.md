@@ -511,16 +511,3 @@ VERISECURIFY_TIMEOUT=5000
 **Q: IP showing as ::1 or 127.0.0.1?**
 - Check X-Forwarded-For header is set by reverse proxy
 - Ensure proxy trust is configured
-
-## Production Checklist
-
-- [ ] Set `NODE_ENV=production`
-- [ ] Configure strong `ADMIN_PASSWORD`
-- [ ] Enable HTTPS/SSL
-- [ ] Set up SMTP for emails
-- [ ] Configure allowed CORS origins
-- [ ] Set up monitoring/alerts
-- [ ] Configure rate limiting
-- [ ] Set up database backups
-- [ ] Document custom integrations
-- [ ] Test admin dashboard access
