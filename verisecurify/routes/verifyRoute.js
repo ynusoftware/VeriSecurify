@@ -50,10 +50,14 @@ const verifyWebsite = async targetUrl => {
   return new Promise(resolve => {
     const request = client.get(parsedUrl, {
       timeout:5000,
-      lookup:(requestedHost, options, callback) => callback(null, selected.address, selected.family)
+      lookup:(requestedHost, options, callback) => {
+        if (options && options.all) callback(null, [selected]);
+        else callback(null, selected.address, selected.family);
+      }
     }, response => {
-      response.resume();
-      resolve({ verified:response.statusCode >= 200 && response.statusCode < 400, statusCode:response.statusCode, url:parsedUrl.toString() });
+      const statusCode = response.statusCode;
+      response.destroy();
+      resolve({ verified:statusCode >= 200 && statusCode < 400, statusCode, url:parsedUrl.toString() });
     });
     request.on("timeout", () => request.destroy(new Error("Request timed out")));
     request.on("error", () => resolve({ verified:false, error:"Website request failed or timed out", url:parsedUrl.toString() }));
