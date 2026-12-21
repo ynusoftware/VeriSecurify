@@ -9,4 +9,4 @@ This is built from ```JS```, ```Python```, and some others.
 
 ## How to use?
 
-Read the ```API_INTEGRATION.md``` file to implement my API to your website for safety.
+Read the ```API_INTEGRATION.md``` file to implement my API in your website for safety.
