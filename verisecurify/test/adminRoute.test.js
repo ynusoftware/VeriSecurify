@@ -69,7 +69,7 @@ test("dashboard, health, event filters, and CSV export return expected shapes", 
   const exported = await fetch(baseUrl + "/admin/events/export", { headers });
   assert.equal(exported.status, 200);
   assert.match(exported.headers.get("content-type"), /text\/csv/);
-  assert.match(await exported.text(), /id,timestamp,type,severity,source,message/);
+  assert.match(await exported.text(), /"id","timestamp","type","severity","source","message"/);
 
   const users = await fetch(baseUrl + "/admin/users?status=verified&limit=5", { headers });
   assert.equal(users.status, 200);
