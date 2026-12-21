@@ -43,6 +43,7 @@ async function refreshAll() {
     $("statEvents").textContent = stats.eventsLast24Hours;
     $("statSecurity").textContent = stats.securitySignals;
     $("statRisk").textContent = stats.highRiskUsers ?? 0;
+    $("statMalicious").textContent = stats.maliciousUsers ?? 0;
     $("activeSessions").textContent = stats.activeSessions;
     $("eventBreakdown").textContent = `Info ${stats.bySeverity.info} · Warning ${stats.bySeverity.warning} · High ${stats.bySeverity.high}`;
     renderChart(stats.hourly || []);
