@@ -97,6 +97,7 @@ test("admins can review risk, quarantine, restore, and remove an account", async
   });
   assert.equal(marked.status, 200);
   assert.equal((await marked.json()).user.malicious, true);
+  assert.equal(userStore.verifyUserByToken(user.verificationToken), null);
 
   const cleared = await fetch(baseUrl + `/admin/users/${user.id}/clear-malicious`, { method:"POST", headers, body:"{}" });
   assert.equal(cleared.status, 200);
