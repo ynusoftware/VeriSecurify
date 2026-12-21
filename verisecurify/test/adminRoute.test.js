@@ -1,5 +1,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
 const express = require("express");
 
 process.env.ADMIN_PASSWORD = "test-only-admin-password-123456";
@@ -83,6 +85,8 @@ test("admins can review risk, quarantine, restore, and remove an account", async
   const ip = "203.0.113.77";
   const user = userStore.registerUser("abuse-test@example.invalid", "Abuse Test", "", "email", abuseDetector.ipHash(ip));
   for (let index = 0; index < 10; index++) { abuseDetector.recordSignal({ ip, type:"registration_attempt" }); abuseDetector.recordSignal({ ip, type:"registration", accountId:`synthetic-${index}` }); }
+  const signalFile = path.join(__dirname, "..", "data", "abuse-signals.json");
+  assert.equal(fs.readFileSync(signalFile, "utf8").includes(ip), false, "raw IP must not be stored in abuse signals");
   const headers = { authorization:`Bearer ${token}`, "content-type":"application/json" };
 
   const listing = await fetch(baseUrl + "/admin/users?risk=high", { headers });
