@@ -10,10 +10,14 @@ const eventStore = require("../services/eventStore");
 const router = express.Router();
 const getClientIp = req => req.ip || "unknown";
 
+const nonPublicIpv4Ranges = [ipaddr.parseCIDR("198.18.0.0/15")];
+
 const isPublicAddress = address => {
   try {
     const parsed = ipaddr.process(String(address));
-    return parsed.range() === "unicast";
+    if (parsed.range() !== "unicast") return false;
+    if (parsed.kind() === "ipv4" && nonPublicIpv4Ranges.some(range => parsed.match(range))) return false;
+    return true;
   } catch {
     return false;
   }
