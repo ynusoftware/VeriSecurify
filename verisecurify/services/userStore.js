@@ -62,14 +62,8 @@ const registerOAuthUser = (provider, providerId, email, name, photo) => {
     const users = loadUsers(); users[existing.id] = existing; saveUsers(users);
     return existing;
   }
-  const existingEmail = findUserByEmail(email);
-  if (existingEmail) {
-    existingEmail[`${provider}Id`] = providerId;
-    existingEmail.photo = photo;
-    existingEmail.verified = true;
-    existingEmail.updatedAt = new Date().toISOString();
-    const users = loadUsers(); users[existingEmail.id] = existingEmail; saveUsers(users);
-    return existingEmail;
+  if (findUserByEmail(email)) {
+    throw new Error("An account with this email already exists. Sign in using its existing verification method.");
   }
   const user = registerUser(email, name, "", provider);
   user[`${provider}Id`] = providerId;
