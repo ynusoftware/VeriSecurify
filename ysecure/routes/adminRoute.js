@@ -166,7 +166,7 @@ router.get("/events/export", authenticate, (req, res) => {
     ...events.map(event => [event.id, event.timestamp, event.type, event.severity, event.source, event.message])];
   const csv = rows.map(row => row.map(escapeCsv).join(",")).join("\r\n");
   res.set("Content-Type", "text/csv; charset=utf-8");
-  res.set("Content-Disposition", 'attachment; filename="verisecurify-security-events.csv"');
+  res.set("Content-Disposition", 'attachment; filename="ysecure-security-events.csv"');
   res.send("\uFEFF" + csv);
 });
 

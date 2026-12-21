@@ -1,9 +1,9 @@
 /**
- * VeriSecurify API Client - JavaScript/Node.js SDK
- * Simplifies integration of VeriSecurify verification into any application
+ * YSecure API Client - JavaScript/Node.js SDK
+ * Simplifies integration of YSecure verification into any application
  */
 
-class VeriSecurifyClient {
+class YSecureClient {
   constructor(options = {}) {
     this.baseUrl = options.baseUrl || 'http://localhost:3000';
     this.timeout = options.timeout || 5000;
@@ -76,5 +76,5 @@ class VeriSecurifyClient {
 }
 
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = VeriSecurifyClient;
+  module.exports = YSecureClient;
 }

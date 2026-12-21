@@ -1,22 +1,22 @@
-# VeriSecurify API Integration Guide
+# YSecure API Integration Guide
 
-Complete guide for integrating VeriSecurify verification into any website or application.
+Complete guide for integrating YSecure verification into any website or application.
 
 ## Quick Start
 
 ### 1. Browser Integration (HTML/JavaScript)
 
 ```html
-<script src="https://yourdomain.com/VeriSecurifyClient.js"></script>
+<script src="https://yourdomain.com/YSecureClient.js"></script>
 
 <script>
-  const verisecurify = new VeriSecurifyClient({
+  const ysecure = new YSecureClient({
     baseUrl: 'https://yourdomain.com'
   });
 
   // Register user
   async function registerUser() {
-    const result = await verisecurify.registerUser(
+    const result = await ysecure.registerUser(
       'user@example.com',
       'John Doe',
       '+1234567890'
@@ -26,7 +26,7 @@ Complete guide for integrating VeriSecurify verification into any website or app
 
   // Verify email
   async function verifyUser(token) {
-    const result = await verisecurify.verifyEmail(token);
+    const result = await ysecure.verifyEmail(token);
     if (result.ok) {
       console.log('User verified!', result.email);
     }
@@ -37,18 +37,18 @@ Complete guide for integrating VeriSecurify verification into any website or app
 ### 2. Node.js Integration
 
 ```bash
-npm install verisecurify-client
+npm install ysecure-client
 ```
 
 ```javascript
-const VeriSecurifyClient = require('verisecurify-client');
+const YSecureClient = require('ysecure-client');
 
-const verisecurify = new VeriSecurifyClient({
+const ysecure = new YSecureClient({
   baseUrl: 'https://yourdomain.com'
 });
 
 async function registerUser() {
-  const result = await verisecurify.registerUser(
+  const result = await ysecure.registerUser(
     'user@example.com',
     'John Doe',
     '+1234567890'
@@ -271,15 +271,15 @@ Response:
   <button onclick="verifyWithToken()">Verify Email</button>
 </div>
 
-<script src="VeriSecurifyClient.js"></script>
+<script src="YSecureClient.js"></script>
 <script>
-  const verisecurify = new VeriSecurifyClient({
+  const ysecure = new YSecureClient({
     baseUrl: 'https://yourdomain.com'
   });
 
   document.getElementById('regForm').addEventListener('submit', async (e) => {
     e.preventDefault();
-    const result = await verisecurify.registerUser(
+    const result = await ysecure.registerUser(
       document.getElementById('email').value,
       document.getElementById('name').value,
       document.getElementById('phone').value
@@ -294,7 +294,7 @@ Response:
 
   async function verifyWithToken() {
     const token = document.getElementById('tokenInput').value;
-    const result = await verisecurify.verifyEmail(token);
+    const result = await ysecure.verifyEmail(token);
     if (result.ok) {
       alert('Email verified successfully!');
     }
@@ -311,13 +311,13 @@ export function VerificationForm() {
   const [step, setStep] = useState(1);
   const [formData, setFormData] = useState({});
   const [token, setToken] = useState('');
-  const verisecurify = new VeriSecurifyClient({
-    baseUrl: process.env.REACT_APP_VERISECURIFY_URL
+  const ysecure = new YSecureClient({
+    baseUrl: process.env.REACT_APP_YSECURE_URL
   });
 
   const handleRegister = async (e) => {
     e.preventDefault();
-    const result = await verisecurify.registerUser(
+    const result = await ysecure.registerUser(
       formData.email,
       formData.name,
       formData.phone
@@ -330,7 +330,7 @@ export function VerificationForm() {
 
   const handleVerify = async (e) => {
     e.preventDefault();
-    const result = await verisecurify.verifyEmail(token);
+    const result = await ysecure.verifyEmail(token);
     if (result.ok) {
       setStep(3);
     }
@@ -376,17 +376,17 @@ export function VerificationForm() {
 
 ```javascript
 const express = require('express');
-const VeriSecurifyClient = require('verisecurify-client');
+const YSecureClient = require('ysecure-client');
 
 const app = express();
-const verisecurify = new VeriSecurifyClient({
-  baseUrl: process.env.VERISECURIFY_URL
+const ysecure = new YSecureClient({
+  baseUrl: process.env.YSECURE_URL
 });
 
 app.post('/register', async (req, res) => {
   const { email, name, phone } = req.body;
   
-  const result = await verisecurify.registerUser(email, name, phone);
+  const result = await ysecure.registerUser(email, name, phone);
   
   if (!result.ok) {
     return res.status(400).json({ error: result.error });
@@ -400,7 +400,7 @@ app.post('/register', async (req, res) => {
 });
 
 app.get('/verify/:token', async (req, res) => {
-  const result = await verisecurify.verifyEmail(req.params.token);
+  const result = await ysecure.verifyEmail(req.params.token);
   
   if (!result.ok) {
     return res.status(400).json({ error: 'Invalid token' });
@@ -410,7 +410,7 @@ app.get('/verify/:token', async (req, res) => {
 });
 
 app.get('/users/verified', async (req, res) => {
-  const result = await verisecurify.getVerifiedUsers();
+  const result = await ysecure.getVerifiedUsers();
   res.json(result);
 });
 ```
@@ -420,7 +420,7 @@ app.get('/users/verified', async (req, res) => {
 ```javascript
 async function handleErrors() {
   try {
-    const result = await verisecurify.registerUser('email', 'name');
+    const result = await ysecure.registerUser('email', 'name');
     if (!result.ok) {
       console.error('Error:', result.error);
       // Handle errors:
@@ -447,11 +447,11 @@ Current limits:
 
 ```javascript
 // Store token after login
-localStorage.setItem('verisecurify_token', password);
+localStorage.setItem('ysecure_token', password);
 
 // Use in subsequent requests
-const token = localStorage.getItem('verisecurify_token');
-const stats = await verisecurify.getDashboardStats(token);
+const token = localStorage.getItem('ysecure_token');
+const stats = await ysecure.getDashboardStats(token);
 ```
 
 ## CORS Configuration
@@ -474,12 +474,12 @@ For real-time notifications:
 // Configure webhook URL
 POST /admin/webhooks/register
 {
-  "url": "https://yourapp.com/webhooks/verisecurify",
+  "url": "https://yourapp.com/webhooks/ysecure",
   "events": ["user.registered", "user.verified"]
 }
 
 // Receive events at your endpoint
-POST https://yourapp.com/webhooks/verisecurify
+POST https://yourapp.com/webhooks/ysecure
 {
   "event": "user.verified",
   "userId": "abc123",
@@ -493,15 +493,15 @@ POST https://yourapp.com/webhooks/verisecurify
 For your integration:
 
 ```bash
-VERISECURIFY_BASE_URL=https://yourdomain.com
-VERISECURIFY_ADMIN_TOKEN=your-admin-password
-VERISECURIFY_TIMEOUT=5000
+YSECURE_BASE_URL=https://yourdomain.com
+YSECURE_ADMIN_TOKEN=your-admin-password
+YSECURE_TIMEOUT=5000
 ```
 
 ## Support & Troubleshooting
 
 **Q: CORS errors?**
-- Ensure CORS headers are enabled on VeriSecurify server
+- Ensure CORS headers are enabled on YSecure server
 - Check allowed origins in configuration
 
 **Q: Token expired?**

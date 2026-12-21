@@ -1,11 +1,11 @@
 # Node.js dependencies
 node_modules/
-verisecurify/node_modules/
+ysecure/node_modules/
 
 # Runtime account, event, and request data
-verisecurify/data/*.json
-!verisecurify/data/.gitkeep
-verisecurify/ip-log.txt
+ysecure/data/*.json
+!ysecure/data/.gitkeep
+ysecure/ip-log.txt
 
 # Local configuration and logs
 .env
