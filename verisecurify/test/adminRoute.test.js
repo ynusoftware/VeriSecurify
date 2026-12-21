@@ -4,6 +4,8 @@ const express = require("express");
 
 process.env.ADMIN_PASSWORD = "test-only-admin-password-123456";
 const adminRoute = require("../routes/adminRoute");
+const userStore = require("../services/userStore");
+const abuseDetector = require("../services/abuseDetector");
 
 let server;
 let baseUrl;
@@ -74,6 +76,35 @@ test("dashboard, health, event filters, and CSV export return expected shapes", 
   const users = await fetch(baseUrl + "/admin/users?status=verified&limit=5", { headers });
   assert.equal(users.status, 200);
   assert.equal(Array.isArray((await users.json()).users), true);
+});
+
+
+test("admins can review risk, quarantine, restore, and remove an account", async () => {
+  const ip = "203.0.113.77";
+  const user = userStore.registerUser("abuse-test@example.invalid", "Abuse Test", "", "email", abuseDetector.ipHash(ip));
+  for (let index = 0; index < 10; index++) abuseDetector.recordSignal({ ip, type:"registration_attempt" });
+  const headers = { authorization:`Bearer ${token}`, "content-type":"application/json" };
+
+  const listing = await fetch(baseUrl + "/admin/users?risk=high", { headers });
+  assert.equal(listing.status, 200);
+  const listed = (await listing.json()).users.find(item => item.id === user.id);
+  assert.ok(listed);
+  assert.equal(listed.riskLevel, "high");
+  assert.ok(listed.riskScore >= 60);
+
+  const marked = await fetch(baseUrl + `/admin/users/${user.id}/mark-malicious`, {
+    method:"POST", headers, body:JSON.stringify({ reason:"Automated abuse test" })
+  });
+  assert.equal(marked.status, 200);
+  assert.equal((await marked.json()).user.malicious, true);
+
+  const cleared = await fetch(baseUrl + `/admin/users/${user.id}/clear-malicious`, { method:"POST", headers, body:"{}" });
+  assert.equal(cleared.status, 200);
+  assert.equal((await cleared.json()).user.malicious, false);
+
+  const removed = await fetch(baseUrl + `/admin/users/${user.id}`, { method:"DELETE", headers });
+  assert.equal(removed.status, 200);
+  assert.equal(userStore.loadUsers()[user.id], undefined);
 });
 
 test("logout invalidates the admin session", async () => {
