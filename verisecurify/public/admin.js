@@ -1,9 +1,14 @@
 let authToken = sessionStorage.getItem("verisecurify_admin_token");
 let refreshTimer;
+let eventPage = 1, userPage = 1;
+let eventPages = 1, userPages = 1;
 const $ = id => document.getElementById(id);
 const escapeText = value => String(value ?? "").replace(/[&<>"']/g, char => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" })[char]);
 const formatDate = value => value ? new Date(value).toLocaleString() : "—";
-
+const formatUptime = seconds => {
+  const days = Math.floor(seconds / 86400), hours = Math.floor(seconds % 86400 / 3600), minutes = Math.floor(seconds % 3600 / 60);
+  return [days ? days + "d" : "", hours ? hours + "h" : "", minutes + "m"].filter(Boolean).join(" ");
+};
 function showLogin(message = "") {
   $("loginScreen").classList.remove("hidden");
   $("dashboardScreen").classList.add("hidden");
@@ -12,19 +17,90 @@ function showLogin(message = "") {
 function showDashboard() {
   $("loginScreen").classList.add("hidden");
   $("dashboardScreen").classList.remove("hidden");
-  loadDashboard();
+  refreshAll();
   clearInterval(refreshTimer);
-  refreshTimer = setInterval(loadDashboard, 15000);
+  refreshTimer = setInterval(refreshAll, 15000);
 }
-async function api(path) {
-  const response = await fetch(path, { headers: { Authorization: `Bearer ${authToken}` } });
-  const data = await response.json();
+async function api(path, options = {}) {
+  const response = await fetch(path, { ...options, headers: { ...(options.headers || {}), Authorization: `Bearer ${authToken}` } });
+  const contentType = response.headers.get("content-type") || "";
+  const data = contentType.includes("application/json") ? await response.json() : null;
   if (response.status === 401) {
     sessionStorage.removeItem("verisecurify_admin_token"); authToken = null; clearInterval(refreshTimer);
     showLogin("Your session expired. Please sign in again."); throw new Error("Session expired");
   }
-  if (!response.ok || !data.ok) throw new Error(data.error || "Request failed");
-  return data;
+  if (!response.ok || (data && data.ok === false)) throw new Error(data?.error || "Request failed");
+  return data || response;
+}
+async function refreshAll() {
+  try {
+    const { stats } = await api("/admin/dashboard");
+    $("statTotalUsers").textContent = stats.totalUsers;
+    $("statVerifiedUsers").textContent = stats.verifiedUsers;
+    $("verifiedHint").textContent = `${stats.pendingUsers} pending verification`;
+    $("statEvents").textContent = stats.eventsLast24Hours;
+    $("statSecurity").textContent = stats.securitySignals;
+    $("activeSessions").textContent = stats.activeSessions;
+    $("eventBreakdown").textContent = `Info ${stats.bySeverity.info} · Warning ${stats.bySeverity.warning} · High ${stats.bySeverity.high}`;
+    renderChart(stats.hourly || []);
+    $("lastUpdated").textContent = `Updated ${new Date().toLocaleTimeString()}`;
+    await Promise.all([loadHealth(), loadEvents(), loadUsers()]);
+  } catch (error) {
+    if (error.message !== "Session expired") $("lastUpdated").textContent = "Could not refresh data";
+  }
+}
+function renderChart(points) {
+  const chart = $("activityChart");
+  const max = Math.max(1, ...points.map(point => point.count));
+  chart.innerHTML = points.map((point, index) => {
+    const height = Math.max(3, Math.round(point.count / max * 100));
+    const label = new Date(point.hour).toLocaleTimeString([], { hour: "2-digit" });
+    return `<div class="chart-column" title="${escapeText(label)} · ${point.count} events"><div class="chart-bar" style="height:${height}%"></div><small>${index % 3 === 0 ? escapeText(label) : ""}</small></div>`;
+  }).join("");
+}
+async function loadHealth() {
+  try {
+    const health = await api("/admin/health");
+    $("healthBadge").className = "status-pill healthy"; $("healthBadge").innerHTML = "<i></i> All systems operational";
+    $("serviceStatus").textContent = health.status;
+    $("serviceDetail").textContent = health.eventStorage.writable ? "Event storage is writable" : "Event storage is unavailable";
+    $("serverUptime").textContent = formatUptime(health.uptimeSeconds);
+    $("runtimeDetail").textContent = `${escapeText(health.nodeVersion)} · ${escapeText(health.environment)}`;
+  } catch (error) {
+    if (error.message !== "Session expired") {
+      $("healthBadge").className = "status-pill degraded"; $("healthBadge").textContent = "Health check unavailable";
+      $("serviceStatus").textContent = "Unknown"; $("serviceDetail").textContent = error.message;
+    }
+  }
+}
+function queryString(values) {
+  const params = new URLSearchParams();
+  for (const [key, value] of Object.entries(values)) if (value && value !== "all") params.set(key, value);
+  return params.toString();
+}
+function currentEventFilters() {
+  return { search: $("eventSearch").value.trim(), severity: $("eventSeverity").value, type: $("eventType").value };
+}
+async function loadEvents() {
+  const query = queryString({ ...currentEventFilters(), page: eventPage, limit: 25 });
+  const data = await api("/admin/events?" + query);
+  eventPages = data.pages;
+  const body = $("eventsBody");
+  if (!data.events.length) body.innerHTML = '<tr><td colspan="5" class="empty">No events match these filters.</td></tr>';
+  else body.innerHTML = data.events.map(event => `<tr><td><strong>${escapeText(event.message)}</strong><small class="event-type">${escapeText(event.type)}</small></td><td><span class="severity ${escapeText(event.severity)}">${escapeText(event.severity)}</span></td><td>${escapeText(event.source)}</td><td>${escapeText(formatDate(event.timestamp))}</td><td><code title="${escapeText(event.id)}">${escapeText(event.id.slice(0, 8))}</code></td></tr>`).join("");
+  $("eventPageInfo").textContent = `Page ${eventPage} of ${eventPages} · ${data.total} events`;
+  $("eventPrev").disabled = eventPage <= 1; $("eventNext").disabled = eventPage >= eventPages;
+}
+async function loadUsers() {
+  const query = queryString({ search: $("userSearch").value.trim(), status: $("userStatus").value, page: userPage, limit: 25 });
+  const data = await api("/admin/users?" + query);
+  userPages = data.pages;
+  $("userCount").textContent = `${data.total} accounts`;
+  const body = $("usersBody");
+  if (!data.users.length) body.innerHTML = '<tr><td colspan="4" class="empty">No accounts match this search.</td></tr>';
+  else body.innerHTML = data.users.map(user => `<tr><td><strong>${escapeText(user.name || "Unnamed user")}</strong><small class="event-type">${escapeText(user.email)} · ${escapeText(user.id.slice(0, 8))}</small></td><td><span class="user-status ${user.verified ? "verified" : "pending"}">${user.verified ? "Verified" : "Pending"}</span></td><td>${escapeText(user.source)}</td><td>${escapeText(formatDate(user.createdAt))}</td></tr>`).join("");
+  $("userPageInfo").textContent = `Page ${userPage} of ${userPages} · ${data.total} accounts`;
+  $("userPrev").disabled = userPage <= 1; $("userNext").disabled = userPage >= userPages;
 }
 $("loginForm").addEventListener("submit", async event => {
   event.preventDefault(); $("loginError").textContent = "";
@@ -35,33 +111,25 @@ $("loginForm").addEventListener("submit", async event => {
     authToken = data.token; sessionStorage.setItem("verisecurify_admin_token", authToken); $("password").value = ""; showDashboard();
   } catch (error) { showLogin(error.message); }
 });
-async function loadDashboard() {
-  try {
-    const { stats } = await api("/admin/dashboard");
-    $("statTotalUsers").textContent = stats.totalUsers;
-    $("statVerifiedUsers").textContent = stats.verifiedUsers;
-    $("statRequests").textContent = stats.totalRequests;
-    $("statSecurity").textContent = stats.securityEvents;
-    $("verifiedHint").textContent = `${stats.pendingUsers} pending verification`;
-    $("userCount").textContent = `${stats.users.length} accounts`;
-    $("lastUpdated").textContent = `Updated ${new Date().toLocaleTimeString()}`;
-    renderEvents(stats.recentEvents || []); renderUsers(stats.users || []);
-  } catch (error) { if (error.message !== "Session expired") $("lastUpdated").textContent = "Could not refresh data"; }
-}
-function renderEvents(events) {
-  const body = $("eventsBody");
-  if (!events.length) { body.innerHTML = '<tr><td colspan="4" class="empty">No security events yet. Try the demo environment.</td></tr>'; return; }
-  body.innerHTML = events.map(event => `<tr><td><strong>${escapeText(event.message)}</strong><small class="event-type">${escapeText(event.type)}</small></td><td><span class="severity ${escapeText(event.severity)}">${escapeText(event.severity)}</span></td><td>${escapeText(event.source)}</td><td>${escapeText(formatDate(event.timestamp))}</td></tr>`).join("");
-}
-function renderUsers(users) {
-  const body = $("usersBody");
-  if (!users.length) { body.innerHTML = '<tr><td colspan="4" class="empty">No users registered yet.</td></tr>'; return; }
-  body.innerHTML = users.map(user => `<tr><td><strong>${escapeText(user.name || "Unnamed user")}</strong><small class="event-type">${escapeText(user.email)}</small></td><td><span class="user-status ${user.verified ? "verified" : "pending"}">${user.verified ? "Verified" : "Pending"}</span></td><td>${escapeText(user.source || "—")}</td><td>${escapeText(formatDate(user.createdAt))}</td></tr>`).join("");
-}
-async function logout() {
+$("refreshButton").addEventListener("click", refreshAll);
+$("logoutButton").addEventListener("click", async () => {
   try { await fetch("/admin/logout", {method:"POST",headers:{Authorization:`Bearer ${authToken}`}}); } catch {}
   sessionStorage.removeItem("verisecurify_admin_token"); authToken = null; clearInterval(refreshTimer); showLogin();
-}
-$("refreshButton").addEventListener("click", loadDashboard);
-$("logoutButton").addEventListener("click", logout);
+});
+$("applyEventFilters").addEventListener("click", () => { eventPage = 1; loadEvents().catch(error => $("eventsBody").innerHTML = `<tr><td colspan="5" class="empty">${escapeText(error.message)}</td></tr>`); });
+$("applyUserFilters").addEventListener("click", () => { userPage = 1; loadUsers().catch(error => $("usersBody").innerHTML = `<tr><td colspan="4" class="empty">${escapeText(error.message)}</td></tr>`); });
+$("eventPrev").addEventListener("click", () => { eventPage = Math.max(1, eventPage - 1); loadEvents(); });
+$("eventNext").addEventListener("click", () => { eventPage = Math.min(eventPages, eventPage + 1); loadEvents(); });
+$("userPrev").addEventListener("click", () => { userPage = Math.max(1, userPage - 1); loadUsers(); });
+$("userNext").addEventListener("click", () => { userPage = Math.min(userPages, userPage + 1); loadUsers(); });
+$("exportEvents").addEventListener("click", async () => {
+  const button = $("exportEvents"); button.disabled = true;
+  try {
+    const response = await api("/admin/events/export?" + queryString(currentEventFilters()));
+    const blob = await response.blob(), url = URL.createObjectURL(blob);
+    const link = document.createElement("a"); link.href = url; link.download = "verisecurify-security-events.csv"; link.click();
+    URL.revokeObjectURL(url);
+  } catch (error) { $("lastUpdated").textContent = error.message; }
+  finally { button.disabled = false; }
+});
 if (authToken) showDashboard(); else showLogin();
