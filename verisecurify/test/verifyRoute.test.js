@@ -32,7 +32,7 @@ test("IPv6 classification rejects local, documentation, transition, and multicas
 test("website verification rejects local destinations and unsafe URL forms before connecting", async () => {
   for (const url of [
     "http://127.0.0.1", "http://localhost", "http://10.0.0.1",
-    "http://[::1]", "http://example.com:8080", "file:///etc/passwd",
+    "http://[::1]", "http://example.com:8080", "http://example.com:443", "https://example.com:80", "file:///etc/passwd",
     "http://user:pass@example.com"
   ]) {
     const result = await verifyWebsite(url);
