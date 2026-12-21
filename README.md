@@ -1,7 +1,7 @@
 # VeriSecurify
 VeriSecurify is a experimental Security Verifier that logs IPs and verifies them for access against hacking.
 
-## What if there is a flaw?
+## What if there's a flaw?
 I can assure you that if a flaw appears i will immediately fix it, so flaw risks have a low chance of appearing.
 
 ## How is this built?
