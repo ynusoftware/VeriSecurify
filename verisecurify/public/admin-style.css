@@ -12,6 +12,6 @@
 .risk-score{display:inline-block;padding:4px 8px;border-radius:20px;font-size:10px;font-weight:700;text-transform:uppercase;white-space:nowrap}
 .risk-score.low{background:#12352f;color:#69dcb2}.risk-score.medium{background:#3c2e17;color:#f1c46c}.risk-score.high,.risk-score.malicious{background:#49212c;color:#ff9cab}
 .user-actions{display:flex;gap:6px;align-items:center;min-width:180px}.user-actions .ghost{font-size:10px;padding:6px 8px;white-space:nowrap}.danger-action{border-color:#55303a;color:#ff9ca7}.danger-action:hover{background:#321923}
-.stats-grid{grid-template-columns:repeat(5,minmax(0,1fr))}
+.stats-grid{grid-template-columns:repeat(6,minmax(0,1fr))}
 @media(max-width:1150px){.stats-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:700px){.stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.user-actions{min-width:160px}}
