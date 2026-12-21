@@ -10,10 +10,10 @@
   "dependencies": {
     "express": "^4.19.0",
     "helmet": "^8.0.0",
+    "ipaddr.js": "^1.9.1",
     "passport": "^0.7.0",
     "passport-google-oauth20": "^2.0.0",
     "passport-discord": "^0.1.4",
     "nodemailer": "^6.9.0"
   }
 }
-

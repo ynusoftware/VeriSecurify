@@ -3,32 +3,24 @@ const http = require("http");
 const https = require("https");
 const dns = require("dns").promises;
 const net = require("net");
+const ipaddr = require("ipaddr.js");
 const { logTransaction } = require("../services/loggerService");
 const eventStore = require("../services/eventStore");
 
 const router = express.Router();
 const getClientIp = req => req.ip || "unknown";
 
+const nonPublicIpv4Ranges = [ipaddr.parseCIDR("198.18.0.0/15")];
+
 const isPublicAddress = address => {
-  const family = net.isIP(address);
-  if (family === 4) {
-    const [a,b] = address.split(".").map(Number);
-    return !(a === 0 || a === 10 || a === 127 || a >= 224 ||
-      (a === 100 && b >= 64 && b <= 127) ||
-      (a === 169 && b === 254) || (a === 172 && b >= 16 && b <= 31) ||
-      (a === 192 && (b === 0 || b === 168)) ||
-      (a === 198 && (b === 18 || b === 19 || b === 51)) ||
-      (a === 203 && b === 0));
-  }
-  if (family === 6) {
-    const normalized = address.toLowerCase();
-    if (normalized.startsWith("::ffff:")) return isPublicAddress(normalized.slice(7));
-    if (!(normalized.startsWith("2") || normalized.startsWith("3"))) return false;
-    if (normalized.startsWith("2001:db8:") || normalized.startsWith("2001:0:") ||
-        normalized.startsWith("2001:20:") || normalized.startsWith("2002:")) return false;
+  try {
+    const parsed = ipaddr.process(String(address));
+    if (parsed.range() !== "unicast") return false;
+    if (parsed.kind() === "ipv4" && nonPublicIpv4Ranges.some(range => parsed.match(range))) return false;
     return true;
+  } catch {
+    return false;
   }
-  return false;
 };
 
 const verifyWebsite = async targetUrl => {
@@ -40,12 +32,14 @@ const verifyWebsite = async targetUrl => {
   if (parsedUrl.port && !["80", "443"].includes(parsedUrl.port)) {
     return { verified:false, error:"Only standard web ports are allowed" };
   }
+  const hostname = parsedUrl.hostname.replace(/^\[|\]$/g, "");
+  if (!hostname || hostname.endsWith("%")) return { verified:false, error:"Invalid hostname" };
 
   let addresses;
   try {
-    addresses = net.isIP(parsedUrl.hostname)
-      ? [{ address:parsedUrl.hostname, family:net.isIP(parsedUrl.hostname) }]
-      : await dns.lookup(parsedUrl.hostname, { all:true, verbatim:true });
+    addresses = net.isIP(hostname)
+      ? [{ address:hostname, family:net.isIP(hostname) }]
+      : await dns.lookup(hostname, { all:true, verbatim:true });
   } catch { return { verified:false, error:"Hostname could not be resolved" }; }
   if (!addresses.length || addresses.some(item => !isPublicAddress(item.address))) {
     return { verified:false, error:"Private or reserved network destinations are not allowed" };
@@ -56,10 +50,14 @@ const verifyWebsite = async targetUrl => {
   return new Promise(resolve => {
     const request = client.get(parsedUrl, {
       timeout:5000,
-      lookup:(hostname, options, callback) => callback(null, selected.address, selected.family)
+      lookup:(requestedHost, options, callback) => {
+        if (options && options.all) callback(null, [selected]);
+        else callback(null, selected.address, selected.family);
+      }
     }, response => {
-      response.resume();
-      resolve({ verified:response.statusCode >= 200 && response.statusCode < 400, statusCode:response.statusCode, url:parsedUrl.toString() });
+      const statusCode = response.statusCode;
+      response.destroy();
+      resolve({ verified:statusCode >= 200 && statusCode < 400, statusCode, url:parsedUrl.toString() });
     });
     request.on("timeout", () => request.destroy(new Error("Request timed out")));
     request.on("error", () => resolve({ verified:false, error:"Website request failed or timed out", url:parsedUrl.toString() }));
@@ -78,7 +76,8 @@ router.get("/verify", async (req, res, next) => {
         type:"verification.website",
         severity:result.verified ? "info" : "warning",
         message:result.verified ? "A website reachability check completed." : "A website reachability check was rejected or failed.",
-        source:"verification-api"
+        source:"verification-api",
+        metadata:{ statusCode:result.statusCode || 0 }
       });
       return res.json({ ok:true, ip:clientIp, verified:result.verified, statusCode:result.statusCode || null, url:result.url || null, message:result.verified ? "Website verification successful" : result.error || "Website verification failed" });
     }

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="robots" content="noindex,nofollow"><title>VeriSecurify | Security Console</title>
+  <meta name="robots" content="noindex,nofollow"><title>VeriSecurify | Security Operations</title>
   <link rel="stylesheet" href="/admin-style.css">
 </head>
 <body>
@@ -21,23 +21,37 @@
       <a class="brand" href="/"><span class="brand-mark">V</span><span>VeriSecurify<small>SECURITY PLATFORM</small></span></a>
       <p class="nav-label">WORKSPACE</p>
       <a class="nav-link active" href="#overview">▦ <span>Overview</span></a>
-      <a class="nav-link" href="#events">◷ <span>Security events</span></a>
-      <a class="nav-link" href="#users">♙ <span>Users</span></a>
+      <a class="nav-link" href="#events">◷ <span>Audit events</span></a>
+      <a class="nav-link" href="#users">♙ <span>Accounts</span></a>
       <a class="nav-link" href="/demo">↗ <span>Demo environment</span></a>
-      <div class="sidebar-bottom"><span class="live-dot"></span> System console <span class="version">v1.1</span></div>
+      <div class="sidebar-bottom"><span class="live-dot"></span> System console <span class="version">v2.0</span></div>
     </aside>
     <main class="main-content">
-      <header class="topbar"><div><p class="eyebrow">SECURITY OPERATIONS / OVERVIEW</p><h1>Dashboard</h1></div><div class="top-actions"><span id="lastUpdated">Waiting for data</span><button id="refreshButton" class="ghost">↻ Refresh</button><button id="logoutButton" class="logout">Sign out</button></div></header>
-      <section id="overview" class="welcome-row"><div><h2>Security at a glance</h2><p class="muted">Monitor verification activity and security signals across your workspace.</p></div><span class="status-pill"><i></i> Console connected</span></section>
+      <header class="topbar"><div><p class="eyebrow">SECURITY OPERATIONS / CONTROL CENTER</p><h1>Overview</h1></div><div class="top-actions"><span id="lastUpdated">Waiting for data</span><button id="refreshButton" class="ghost">↻ Refresh</button><button id="logoutButton" class="logout">Sign out</button></div></header>
+      <section id="overview" class="welcome-row"><div><h2>Workspace intelligence</h2><p class="muted">A live view of account verification, audit activity, and platform health.</p></div><span id="healthBadge" class="status-pill"><i></i> Checking platform</span></section>
       <section class="stats-grid">
-        <article class="stat-card"><span class="stat-label">TOTAL USERS</span><strong id="statTotalUsers">—</strong><small>Registered accounts</small></article>
-        <article class="stat-card"><span class="stat-label">VERIFIED USERS</span><strong id="statVerifiedUsers">—</strong><small id="verifiedHint">Verified accounts</small></article>
-        <article class="stat-card"><span class="stat-label">REQUEST ACTIVITY</span><strong id="statRequests">—</strong><small>Recorded requests and events</small></article>
-        <article class="stat-card"><span class="stat-label">SECURITY SIGNALS</span><strong id="statSecurity">—</strong><small>Warnings and high-severity events</small></article>
+        <article class="stat-card"><span class="stat-label">TOTAL ACCOUNTS</span><strong id="statTotalUsers">—</strong><small>Registered identities</small></article>
+        <article class="stat-card"><span class="stat-label">VERIFIED ACCOUNTS</span><strong id="statVerifiedUsers">—</strong><small id="verifiedHint">Email and OAuth verification</small></article>
+        <article class="stat-card"><span class="stat-label">EVENTS · 24 HOURS</span><strong id="statEvents">—</strong><small>Recorded audit activity</small></article>
+        <article class="stat-card"><span class="stat-label">SECURITY SIGNALS</span><strong id="statSecurity">—</strong><small>Warnings and high-severity events</small></article><article class="stat-card"><span class="stat-label">HIGH-RISK ACCOUNTS</span><strong id="statRisk">—</strong><small>Needs administrator review</small></article><article class="stat-card"><span class="stat-label">QUARANTINED</span><strong id="statMalicious">—</strong><small>Marked malicious by admin</small></article>
       </section>
-      <section id="events" class="panel"><div class="panel-heading"><div><p class="eyebrow">OBSERVABILITY</p><h2>Recent security events</h2></div><span class="subtle">Latest 8 events</span></div><div class="table-wrap"><table><thead><tr><th>EVENT</th><th>SEVERITY</th><th>SOURCE</th><th>TIME</th></tr></thead><tbody id="eventsBody"><tr><td colspan="4" class="empty">Loading events…</td></tr></tbody></table></div></section>
-      <section id="users" class="panel"><div class="panel-heading"><div><p class="eyebrow">IDENTITY</p><h2>Registered users</h2></div><span id="userCount" class="subtle">— accounts</span></div><div class="table-wrap"><table><thead><tr><th>USER</th><th>STATUS</th><th>SOURCE</th><th>REGISTERED</th></tr></thead><tbody id="usersBody"><tr><td colspan="4" class="empty">Loading users…</td></tr></tbody></table></div></section>
-      <footer>VeriSecurify Admin Console <span>Data refreshes automatically every 15 seconds</span></footer>
+      <section class="panel trend-panel"><div class="panel-heading"><div><p class="eyebrow">ACTIVITY TELEMETRY</p><h2>Event activity · last 24 hours</h2></div><span class="subtle">Hourly buckets</span></div><div id="activityChart" class="activity-chart" role="img" aria-label="Hourly security event activity"></div><div class="chart-legend"><span><i></i> Events recorded</span><span id="eventBreakdown">Info 0 · Warning 0 · High 0</span></div></section>
+      <section class="health-grid">
+        <article class="health-card"><span class="health-icon">◉</span><div><p class="eyebrow">SERVICE STATUS</p><strong id="serviceStatus">Checking…</strong><small id="serviceDetail">Waiting for health response</small></div></article>
+        <article class="health-card"><span class="health-icon">⌁</span><div><p class="eyebrow">ACTIVE ADMIN SESSIONS</p><strong id="activeSessions">—</strong><small>Current in-memory sessions</small></div></article>
+        <article class="health-card"><span class="health-icon">◷</span><div><p class="eyebrow">SERVER UPTIME</p><strong id="serverUptime">—</strong><small id="runtimeDetail">Runtime information</small></div></article>
+      </section>
+      <section id="events" class="panel"><div class="panel-heading"><div><p class="eyebrow">OBSERVABILITY</p><h2>Security event explorer</h2></div><button id="exportEvents" class="ghost">↓ Export CSV</button></div>
+        <div class="filters"><input id="eventSearch" type="search" placeholder="Search message, event type, source…"><select id="eventSeverity"><option value="all">All severities</option><option value="info">Info</option><option value="warning">Warning</option><option value="high">High</option></select><select id="eventType"><option value="all">All event types</option></select><button id="applyEventFilters" class="ghost">Apply filters</button></div>
+        <div class="table-wrap"><table><thead><tr><th>EVENT</th><th>SEVERITY</th><th>SOURCE</th><th>TIME</th><th>ID</th></tr></thead><tbody id="eventsBody"><tr><td colspan="5" class="empty">Loading events…</td></tr></tbody></table></div>
+        <div class="pagination"><span id="eventPageInfo">—</span><div><button id="eventPrev" class="ghost">← Previous</button><button id="eventNext" class="ghost">Next →</button></div></div>
+      </section>
+      <section id="users" class="panel"><div class="panel-heading"><div><p class="eyebrow">IDENTITY MANAGEMENT</p><h2>Account directory</h2></div><span id="userCount" class="subtle">— accounts</span></div>
+        <div class="filters"><input id="userSearch" type="search" placeholder="Search name, email, or account ID…"><select id="userStatus"><option value="all">All accounts</option><option value="verified">Verified</option><option value="pending">Pending</option><option value="malicious">Malicious</option></select><select id="userRisk"><option value="all">All risk levels</option><option value="high">High risk</option></select><button id="applyUserFilters" class="ghost">Search accounts</button></div>
+        <div class="table-wrap"><table><thead><tr><th>ACCOUNT</th><th>STATUS</th><th>RISK</th><th>PROVIDER</th><th>CREATED</th><th>ACTIONS</th></tr></thead><tbody id="usersBody"><tr><td colspan="6" class="empty">Loading accounts…</td></tr></tbody></table></div>
+        <div class="pagination"><span id="userPageInfo">—</span><div><button id="userPrev" class="ghost">← Previous</button><button id="userNext" class="ghost">Next →</button></div></div>
+      </section>
+      <footer>VeriSecurify Security Operations <span>Refreshes automatically every 15 seconds · Exported data is limited to the current event filters</span></footer>
     </main>
   </div>
   <script src="/admin.js" defer></script>
