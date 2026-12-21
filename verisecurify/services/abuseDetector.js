@@ -43,7 +43,7 @@ const recordSignal = ({ ip, type, accountId = null }) => {
 };
 
 const assessAccount = user => {
-  if (user.malicious) return { score:100, level:"malicious", reasons:["Manually marked malicious by an administrator."], signalCounts:{} };
+  if (user.malicious) return { score:100, level:"malicious", reasons:[`Manually marked malicious: ${String(user.maliciousReason || "administrator review").slice(0, 240)}`], signalCounts:{} };
   if (!user.ipHash) return { score:0, level:"low", reasons:["No recent registration IP signal is available."], signalCounts:{} };
 
   const now = Date.now();
