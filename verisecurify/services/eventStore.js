@@ -8,7 +8,8 @@ const allowedTypes = new Set([
   "demo.registration", "demo.verification", "demo.rate_limit", "demo.request_check",
   "verification.website", "auth.registered", "auth.verified", "auth.login_failed",
   "security.admin_login", "security.admin_login_failed", "security.admin_logout",
-  "security.rate_limited", "security.website_check"
+  "security.rate_limited", "security.website_check",
+  "security.account_marked_malicious", "security.account_malicious_cleared", "security.account_removed"
 ]);
 const allowedSeverities = new Set(["info", "warning", "high"]);
 
@@ -30,7 +31,7 @@ const recordEvent = ({ type, severity = "info", message, source = "platform", me
   const events = readEvents();
   const safeMetadata = {};
   if (metadata && typeof metadata === "object" && !Array.isArray(metadata)) {
-    for (const key of ["requestId", "category", "statusCode", "durationMs"]) {
+    for (const key of ["requestId", "category", "statusCode", "durationMs", "accountId", "riskScore"]) {
       const value = metadata[key];
       if (["string", "number", "boolean"].includes(typeof value)) safeMetadata[key] = String(value).slice(0, 80);
     }
