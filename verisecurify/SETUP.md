@@ -9,6 +9,9 @@ VeriSecurify is an API-first account verification and website security project. 
 - Structured security-event timeline (including synthetic demo events)
 - Admin dashboard with user, verification, request, and security-event summaries
 - Random opaque admin sessions held in process memory and expiring after 30 minutes
+- Admin sign-in throttling and timing-safe password comparison
+- Verification tokens hashed at rest, single-use, and expired after 24 hours
+- Verification tokens are never returned in production API responses or printed to server logs
 - Demo lab for synthetic registration, verification, request-check, and rate-limit events
 - Helmet security headers and bounded JSON request bodies
 - Website reachability checks restricted to public HTTP/HTTPS destinations on standard ports, with DNS resolution checks and pinned destination addresses
@@ -58,6 +61,7 @@ The demo lab creates synthetic events only. Its events are stored in `data/secur
 PORT=3000
 NODE_ENV=production
 ADMIN_PASSWORD=use-a-long-random-secret
+APP_URL=https://your-domain.example
 TRUST_PROXY_HOPS=0
 SMTP_HOST=
 SMTP_PORT=587
@@ -71,4 +75,4 @@ DISCORD_CLIENT_SECRET=
 
 ## Important deployment notes
 
-This repository is still under active development and is not certified as production-ready. Review OAuth callback configuration, email-token handling, persistent storage, production-grade rate limiting, and operational monitoring before public deployment. The in-memory admin session store is a single-process baseline, not a distributed session system.
+This repository is still under active development and is not certified as production-ready. Review OAuth callback configuration, email-token handling, persistent storage, production-grade distributed rate limiting, OAuth account-linking policy, and operational monitoring before public deployment. The in-memory admin session store is a single-process baseline, not a distributed session system.
