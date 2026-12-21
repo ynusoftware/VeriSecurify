@@ -57,6 +57,20 @@ const verifyUserByToken = token => {
   return null;
 };
 
+const rotateVerificationToken = email => {
+  const normalizedEmail = String(email || "").trim().toLowerCase();
+  const users = loadUsers();
+  const user = Object.values(users).find(item => item.email.toLowerCase() === normalizedEmail && !item.verified);
+  if (!user) return null;
+  const verificationToken = generateVerificationToken();
+  user.verificationTokenHash = crypto.createHash("sha256").update(verificationToken).digest("hex");
+  user.verificationToken = null;
+  user.verificationExpiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
+  user.updatedAt = new Date().toISOString();
+  saveUsers(users);
+  return { email: user.email, name: user.name, verificationToken };
+};
+
 const findUserByEmail = email => {
   const normalizedEmail = String(email || "").trim().toLowerCase();
   return Object.values(loadUsers()).find(user => user.email.toLowerCase() === normalizedEmail) || null;
@@ -86,4 +100,4 @@ const registerOAuthUser = (provider, providerId, email, name, photo) => {
 };
 
 const listVerifiedUsers = () => Object.values(loadUsers()).filter(user => user.verified);
-module.exports = { registerUser, verifyUserByToken, findUserByEmail, findUserByOAuthId, registerOAuthUser, listVerifiedUsers, loadUsers };
+module.exports = { registerUser, verifyUserByToken, findUserByEmail, findUserByOAuthId, registerOAuthUser, listVerifiedUsers, loadUsers, rotateVerificationToken };
