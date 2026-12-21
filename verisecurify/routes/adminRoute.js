@@ -2,6 +2,7 @@ const express = require("express");
 const crypto = require("crypto");
 const userStore = require("../services/userStore");
 const eventStore = require("../services/eventStore");
+const abuseDetector = require("../services/abuseDetector");
 const router = express.Router();
 
 const sessions = new Map();
@@ -58,7 +59,8 @@ const escapeCsv = value => {
 };
 const publicUser = user => ({
   id: user.id, email: user.email, name: user.name, verified: Boolean(user.verified),
-  source: user.source || "unknown", createdAt: user.createdAt || null, updatedAt: user.updatedAt || null
+  source: user.source || "unknown", createdAt: user.createdAt || null, updatedAt: user.updatedAt || null,
+  malicious: Boolean(user.malicious), maliciousAt: user.maliciousAt || null, maliciousReason: user.maliciousReason || null
 });
 
 router.post("/login", (req, res) => {
@@ -105,6 +107,7 @@ router.post("/logout", authenticate, (req, res) => {
 router.get("/dashboard", authenticate, (req, res) => {
   try {
     const users = Object.values(userStore.loadUsers());
+    const assessments = users.map(user => abuseDetector.assessAccount(user));
     const events = eventStore.listEvents(5000);
     const since = Date.now() - 24 * 60 * 60 * 1000;
     const last24h = events.filter(event => Date.parse(event.timestamp) >= since);
@@ -120,7 +123,9 @@ router.get("/dashboard", authenticate, (req, res) => {
       }).length };
     });
     res.json({ ok: true, stats: {
-      totalUsers: users.length, verifiedUsers: verified, pendingUsers: users.length - verified,
+      totalUsers: users.length, verifiedUsers: verified, pendingUsers: users.filter(user => !user.verified && !user.malicious).length,
+      maliciousUsers: users.filter(user => user.malicious).length,
+      highRiskUsers: assessments.filter(item => item.level === "high").length,
       totalEvents: events.length, eventsLast24Hours: last24h.length,
       securitySignals: last24h.filter(event => event.severity === "warning" || event.severity === "high").length,
       bySeverity, activeSessions: sessions.size, hourly,
@@ -170,13 +175,47 @@ router.get("/users", authenticate, (req, res) => {
   const limit = boundedInt(req.query.limit, 25, 1, 100);
   const search = safeText(req.query.search).toLowerCase();
   const status = safeText(req.query.status).toLowerCase();
-  const users = Object.values(userStore.loadUsers()).map(publicUser).filter(user => {
-    if (status === "verified" && !user.verified) return false;
-    if (status === "pending" && user.verified) return false;
+  const users = Object.values(userStore.loadUsers()).map(user => {
+    const assessment = abuseDetector.assessAccount(user);
+    return { ...publicUser(user), riskScore:assessment.score, riskLevel:assessment.level, riskReasons:assessment.reasons, signalCounts:assessment.signalCounts };
+  }).filter(user => {
+    if (status === "verified" && (!user.verified || user.malicious)) return false;
+    if (status === "pending" && (user.verified || user.malicious)) return false;
+    if (status === "malicious" && !user.malicious) return false;
+    if (req.query.risk === "high" && user.riskLevel !== "high") return false;
     return !search || [user.name, user.email, user.id, user.source].some(value => String(value || "").toLowerCase().includes(search));
   }).sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")));
   const start = (page - 1) * limit;
   res.json({ ok: true, page, limit, total: users.length, pages: Math.max(1, Math.ceil(users.length / limit)), users: users.slice(start, start + limit) });
+});
+
+
+router.post("/users/:id/mark-malicious", authenticate, (req, res) => {
+  const id = String(req.params.id || "");
+  if (!/^[a-f0-9]{32}$/i.test(id)) return res.status(400).json({ ok:false, error:"Invalid account ID" });
+  const reason = safeText(req.body.reason) || "Marked malicious by administrator";
+  const user = userStore.markUserMalicious(id, reason);
+  if (!user) return res.status(404).json({ ok:false, error:"Account not found" });
+  audit("security.account_marked_malicious", "high", "An account was quarantined by an administrator.", "admin-console", { accountId:id });
+  res.json({ ok:true, user:publicUser(user), message:"Account marked malicious and verification access revoked." });
+});
+
+router.post("/users/:id/clear-malicious", authenticate, (req, res) => {
+  const id = String(req.params.id || "");
+  if (!/^[a-f0-9]{32}$/i.test(id)) return res.status(400).json({ ok:false, error:"Invalid account ID" });
+  const user = userStore.clearUserMalicious(id);
+  if (!user) return res.status(404).json({ ok:false, error:"Account not found" });
+  audit("security.account_malicious_cleared", "warning", "An administrator cleared an account malicious flag.", "admin-console", { accountId:id });
+  res.json({ ok:true, user:publicUser(user), message:"Malicious flag cleared." });
+});
+
+router.delete("/users/:id", authenticate, (req, res) => {
+  const id = String(req.params.id || "");
+  if (!/^[a-f0-9]{32}$/i.test(id)) return res.status(400).json({ ok:false, error:"Invalid account ID" });
+  const removed = userStore.removeUser(id);
+  if (!removed) return res.status(404).json({ ok:false, error:"Account not found" });
+  audit("security.account_removed", "warning", "An account was permanently removed by an administrator.", "admin-console", { accountId:id });
+  res.json({ ok:true, message:"Account permanently removed." });
 });
 
 router.get("/health", authenticate, (req, res) => {
