@@ -8,10 +8,10 @@ VeriSecurify is an API-first account verification and website security project. 
 - REST endpoints returning JSON
 - Structured security-event timeline (including synthetic demo events)
 - Admin dashboard with user, verification, request, and security-event summaries
-- Admin sessions issued as random opaque tokens, held in memory, and expiring after 30 minutes
+- Random opaque admin sessions held in process memory and expiring after 30 minutes
 - Demo lab for synthetic registration, verification, request-check, and rate-limit events
 - Helmet security headers and bounded JSON request bodies
-- Website reachability checks restricted to public HTTP/HTTPS destinations on standard ports
+- Website reachability checks restricted to public HTTP/HTTPS destinations on standard ports, with DNS resolution checks and pinned destination addresses
 
 ## Requirements
 
@@ -46,11 +46,11 @@ Open:
 - Admin console: http://localhost:3000/admin
 - Demo lab: http://localhost:3000/demo
 
-The old default password `admin123` is no longer accepted. Admin sessions are stored in process memory; restarting the server invalidates them. Use HTTPS and an appropriate deployment proxy in production.
+The old default password `admin123` is no longer accepted. Admin sessions are stored in process memory; restarting the server invalidates them. Configure `TRUST_PROXY_HOPS` only when running behind a known reverse proxy, using the exact number of trusted proxy hops. It defaults to `0`. Use HTTPS in production.
 
 ## Demo lab
 
-The demo lab creates synthetic events only. Its events are stored in `data/security-events.json`, separately from registered users. It does not create real accounts or send traffic to external targets.
+The demo lab creates synthetic events only. Its events are stored in `data/security-events.json`, separately from registered users. It does not create real accounts or send traffic to external targets. The demo API has a basic per-client rate limit.
 
 ## Environment variables
 
@@ -58,6 +58,7 @@ The demo lab creates synthetic events only. Its events are stored in `data/secur
 PORT=3000
 NODE_ENV=production
 ADMIN_PASSWORD=use-a-long-random-secret
+TRUST_PROXY_HOPS=0
 SMTP_HOST=
 SMTP_PORT=587
 SMTP_USER=
@@ -70,4 +71,4 @@ DISCORD_CLIENT_SECRET=
 
 ## Important deployment notes
 
-This repository is still under active development and is not yet certified as production-ready. Review OAuth callback configuration, email-token handling, forwarded-proxy trust, persistent storage, rate limiting, and operational monitoring before public deployment. The in-memory admin session store is intended as a simple single-process baseline, not a distributed session system.
+This repository is still under active development and is not certified as production-ready. Review OAuth callback configuration, email-token handling, persistent storage, production-grade rate limiting, and operational monitoring before public deployment. The in-memory admin session store is a single-process baseline, not a distributed session system.
