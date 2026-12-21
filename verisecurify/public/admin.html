@@ -1,98 +1,44 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>VeriSecurify Admin Dashboard</title>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow"><title>VeriSecurify | Security Console</title>
   <link rel="stylesheet" href="/admin-style.css">
 </head>
 <body>
-  <div id="loginScreen" class="screen active">
-    <div class="login-box">
-      <h1>VeriSecurify</h1>
-      <p>Admin Dashboard</p>
-      
-      <form id="loginForm">
-        <input type="password" id="password" placeholder="Enter admin password" required>
-        <button type="submit">Login</button>
-      </form>
-      
-      <div id="loginError" class="error hidden"></div>
-    </div>
+  <main id="loginScreen" class="login-screen">
+    <form id="loginForm" class="login-card">
+      <div class="brand-mark">V</div><p class="eyebrow">VERISECURIFY CONTROL PLANE</p>
+      <h1>Admin sign in</h1><p class="muted">Authenticate to manage your security workspace.</p>
+      <label for="password">Admin password</label><input id="password" type="password" autocomplete="current-password" required>
+      <button class="primary" type="submit">Sign in <span>→</span></button>
+      <p id="loginError" class="notice" role="alert"></p>
+      <p class="footnote">Requires ADMIN_PASSWORD (at least 16 characters).</p>
+    </form>
+  </main>
+  <div id="dashboardScreen" class="app-shell hidden">
+    <aside class="sidebar">
+      <a class="brand" href="/"><span class="brand-mark">V</span><span>VeriSecurify<small>SECURITY PLATFORM</small></span></a>
+      <p class="nav-label">WORKSPACE</p>
+      <a class="nav-link active" href="#overview">▦ <span>Overview</span></a>
+      <a class="nav-link" href="#events">◷ <span>Security events</span></a>
+      <a class="nav-link" href="#users">♙ <span>Users</span></a>
+      <a class="nav-link" href="/demo">↗ <span>Demo environment</span></a>
+      <div class="sidebar-bottom"><span class="live-dot"></span> System console <span class="version">v1.1</span></div>
+    </aside>
+    <main class="main-content">
+      <header class="topbar"><div><p class="eyebrow">SECURITY OPERATIONS / OVERVIEW</p><h1>Dashboard</h1></div><div class="top-actions"><span id="lastUpdated">Waiting for data</span><button id="refreshButton" class="ghost">↻ Refresh</button><button id="logoutButton" class="logout">Sign out</button></div></header>
+      <section id="overview" class="welcome-row"><div><h2>Security at a glance</h2><p class="muted">Monitor verification activity and security signals across your workspace.</p></div><span class="status-pill"><i></i> Console connected</span></section>
+      <section class="stats-grid">
+        <article class="stat-card"><span class="stat-label">TOTAL USERS</span><strong id="statTotalUsers">—</strong><small>Registered accounts</small></article>
+        <article class="stat-card"><span class="stat-label">VERIFIED USERS</span><strong id="statVerifiedUsers">—</strong><small id="verifiedHint">Verified accounts</small></article>
+        <article class="stat-card"><span class="stat-label">REQUEST ACTIVITY</span><strong id="statRequests">—</strong><small>Recorded requests and events</small></article>
+        <article class="stat-card"><span class="stat-label">SECURITY SIGNALS</span><strong id="statSecurity">—</strong><small>Warnings and high-severity events</small></article>
+      </section>
+      <section id="events" class="panel"><div class="panel-heading"><div><p class="eyebrow">OBSERVABILITY</p><h2>Recent security events</h2></div><span class="subtle">Latest 8 events</span></div><div class="table-wrap"><table><thead><tr><th>EVENT</th><th>SEVERITY</th><th>SOURCE</th><th>TIME</th></tr></thead><tbody id="eventsBody"><tr><td colspan="4" class="empty">Loading events…</td></tr></tbody></table></div></section>
+      <section id="users" class="panel"><div class="panel-heading"><div><p class="eyebrow">IDENTITY</p><h2>Registered users</h2></div><span id="userCount" class="subtle">— accounts</span></div><div class="table-wrap"><table><thead><tr><th>USER</th><th>STATUS</th><th>SOURCE</th><th>REGISTERED</th></tr></thead><tbody id="usersBody"><tr><td colspan="4" class="empty">Loading users…</td></tr></tbody></table></div></section>
+      <footer>VeriSecurify Admin Console <span>Data refreshes automatically every 15 seconds</span></footer>
+    </main>
   </div>
-
-  <div id="dashboardScreen" class="screen hidden">
-    <div class="admin-header">
-      <h1>VeriSecurify Admin Dashboard</h1>
-      <button onclick="logout()" class="btn-logout">Logout</button>
-    </div>
-
-    <div class="dashboard-grid">
-      <div class="stat-card">
-        <h3>Total Users</h3>
-        <p id="statTotalUsers" class="stat-number">0</p>
-      </div>
-      <div class="stat-card">
-        <h3>Verified Users</h3>
-        <p id="statVerifiedUsers" class="stat-number">0</p>
-      </div>
-      <div class="stat-card">
-        <h3>Total Logins</h3>
-        <p id="statTotalLogins" class="stat-number">0</p>
-      </div>
-      <div class="stat-card">
-        <h3>Unique IPs</h3>
-        <p id="statUniqueIps" class="stat-number">0</p>
-      </div>
-    </div>
-
-    <div class="content-grid">
-      <div class="panel">
-        <h2>Recent Verifications</h2>
-        <table id="recentTable" class="data-table">
-          <thead>
-            <tr>
-              <th>IP</th>
-              <th>Timestamp</th>
-            </tr>
-          </thead>
-          <tbody></tbody>
-        </table>
-      </div>
-
-      <div class="panel">
-        <h2>Registered Users</h2>
-        <table id="usersTable" class="data-table">
-          <thead>
-            <tr>
-              <th>Email</th>
-              <th>Name</th>
-              <th>Status</th>
-              <th>Source</th>
-              <th>Registered</th>
-            </tr>
-          </thead>
-          <tbody></tbody>
-        </table>
-      </div>
-    </div>
-
-    <div class="panel full-width">
-      <h2>All IP Logs</h2>
-      <div class="logs-container">
-        <table id="logsTable" class="data-table">
-          <thead>
-            <tr>
-              <th>IP Address</th>
-              <th>Timestamp</th>
-            </tr>
-          </thead>
-          <tbody></tbody>
-        </table>
-      </div>
-    </div>
-  </div>
-
-  <script src="/admin.js"></script>
-</body>
-</html>
+  <script src="/admin.js" defer></script>
+</body></html>
