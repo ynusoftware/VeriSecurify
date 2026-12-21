@@ -6,3 +6,12 @@
 .filters{display:flex;gap:9px;align-items:center;margin:0 0 15px;flex-wrap:wrap}.filters input,.filters select{min-height:36px;border:1px solid #2a3b54;background:#091321;color:#dce6f5;border-radius:7px;padding:8px 10px;outline:none}.filters input{flex:1;min-width:210px}.filters select{min-width:125px}.filters input:focus,.filters select:focus{border-color:var(--blue)}.filters button:disabled,.pagination button:disabled,.ghost:disabled{opacity:.45;cursor:not-allowed}
 .pagination{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:14px;color:#8091a9;font-size:10px}.pagination>div{display:flex;gap:8px}.pagination .ghost{padding:7px 10px;font-size:10px}td code{color:#8297b5;font-size:10px}
 @media(max-width:950px){.health-grid{grid-template-columns:1fr}.filters input{min-width:100%}}@media(max-width:600px){.chart-legend,.pagination{align-items:flex-start;flex-direction:column}.filters select,.filters button{flex:1}.activity-chart{height:120px}}
+
+/* Account abuse review */
+.user-status.malicious{background:#49212c;color:#ff9cab}
+.risk-score{display:inline-block;padding:4px 8px;border-radius:20px;font-size:10px;font-weight:700;text-transform:uppercase;white-space:nowrap}
+.risk-score.low{background:#12352f;color:#69dcb2}.risk-score.medium{background:#3c2e17;color:#f1c46c}.risk-score.high,.risk-score.malicious{background:#49212c;color:#ff9cab}
+.user-actions{display:flex;gap:6px;align-items:center;min-width:180px}.user-actions .ghost{font-size:10px;padding:6px 8px;white-space:nowrap}.danger-action{border-color:#55303a;color:#ff9ca7}.danger-action:hover{background:#321923}
+.stats-grid{grid-template-columns:repeat(5,minmax(0,1fr))}
+@media(max-width:1150px){.stats-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:700px){.stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.user-actions{min-width:160px}}
