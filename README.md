@@ -1,6 +1,6 @@
-# VeriSecurify
+# YSecure
 
-VeriSecurify is an account-verification and website-security service with an admin security operations console.
+YSecure is an account-verification and website-security service with an admin security operations console.
 
 ## What it includes
 
@@ -16,10 +16,10 @@ VeriSecurify is an account-verification and website-security service with an adm
 
 ## Run locally
 
-See [verisecurify/SETUP.md](verisecurify/SETUP.md) for setup, environment variables, API endpoints, and deployment limitations.
+See [ysecure/SETUP.md](ysecure/SETUP.md) for setup, environment variables, API endpoints, and deployment limitations.
 
 ```bash
-cd verisecurify
+cd ysecure
 npm ci
 npm test
 ```
@@ -30,4 +30,4 @@ Set `ADMIN_PASSWORD` to a random value of at least 16 characters before running 
 - Admin console: `http://localhost:3000/admin`
 - Demo lab: `http://localhost:3000/demo`
 
-VeriSecurify is under active development. Its JSON file storage and in-memory sessions/rate limits are single-process foundations, not production-grade distributed infrastructure.
+YSecure is under active development. Its JSON file storage and in-memory sessions/rate limits are single-process foundations, not production-grade distributed infrastructure.

@@ -1,6 +1,6 @@
-# VeriSecurify
+# YSecure
 
-VeriSecurify is an API-first account verification and website security project with an authenticated security operations console.
+YSecure is an API-first account verification and website security project with an authenticated security operations console.
 
 ## Features
 
@@ -26,7 +26,7 @@ VeriSecurify is an API-first account verification and website security project w
 ## Quick start
 
 ```bash
-cd verisecurify
+cd ysecure
 npm ci
 ```
 

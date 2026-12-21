@@ -30,7 +30,7 @@ app.use((err, req, res, next) => {
 });
 
 app.listen(config.port, () => {
-  console.log(`VeriSecurify listening on port ${config.port}`);
+  console.log(`YSecure listening on port ${config.port}`);
   console.log(`Web UI: http://localhost:${config.port}/`);
   console.log(`Admin Dashboard: http://localhost:${config.port}/admin`);
   console.log(`Demo Lab: http://localhost:${config.port}/demo`);

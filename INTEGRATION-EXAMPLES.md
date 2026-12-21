@@ -1,4 +1,4 @@
-# VeriSecurify Integration Examples
+# YSecure Integration Examples
 
 Copy-paste ready code snippets for common frameworks and languages.
 
@@ -11,7 +11,7 @@ Copy-paste ready code snippets for common frameworks and languages.
 <!DOCTYPE html>
 <html>
 <head>
-  <script src="https://yourdomain.com/VeriSecurifyClient.js"></script>
+  <script src="https://yourdomain.com/YSecureClient.js"></script>
 </head>
 <body>
   <form id="reg">
@@ -21,7 +21,7 @@ Copy-paste ready code snippets for common frameworks and languages.
   </form>
 
   <script>
-    const vs = new VeriSecurifyClient({ baseUrl: 'https://yourdomain.com' });
+    const vs = new YSecureClient({ baseUrl: 'https://yourdomain.com' });
     
     document.getElementById('reg').onsubmit = async (e) => {
       e.preventDefault();
@@ -49,7 +49,7 @@ export function VerifyForm() {
   const [token, setToken] = useState('');
   const [status, setStatus] = useState('form');
 
-  const vs = new VeriSecurifyClient({
+  const vs = new YSecureClient({
     baseUrl: process.env.REACT_APP_VS_URL || 'http://localhost:3000'
   });
 
@@ -126,7 +126,7 @@ const name = ref('');
 const token = ref('');
 const step = ref(1);
 
-const vs = new VeriSecurifyClient({
+const vs = new YSecureClient({
   baseUrl: import.meta.env.VITE_VS_URL || 'http://localhost:3000'
 });
 
@@ -153,10 +153,10 @@ async function verify() {
 
 ```javascript
 const express = require('express');
-const VeriSecurifyClient = require('verisecurify-client');
+const YSecureClient = require('ysecure-client');
 
 const app = express();
-const vs = new VeriSecurifyClient({
+const vs = new YSecureClient({
   baseUrl: process.env.VS_BASE_URL || 'http://localhost:3000'
 });
 
@@ -206,7 +206,7 @@ app.listen(3001);
 import requests
 import json
 
-class VeriSecurify:
+class YSecure:
     def __init__(self, base_url='http://localhost:3000', timeout=5):
         self.base_url = base_url
         self.timeout = timeout
@@ -229,7 +229,7 @@ class VeriSecurify:
         return requests.get(url, timeout=self.timeout).json()
 
 # Usage
-vs = VeriSecurify()
+vs = YSecure()
 result = vs.register('user@example.com', 'John Doe', '+1234567890')
 print(result['verificationToken'])
 
@@ -248,7 +248,7 @@ from django.http import JsonResponse
 import requests
 import os
 
-VS_BASE_URL = os.getenv('VERISECURIFY_BASE_URL', 'http://localhost:3000')
+VS_BASE_URL = os.getenv('YSECURE_BASE_URL', 'http://localhost:3000')
 
 def register_user(request):
     if request.method == 'POST':
@@ -286,7 +286,7 @@ urlpatterns = [
 
 ```php
 <?php
-class VeriSecurify {
+class YSecure {
     private $baseUrl;
     
     public function __construct($baseUrl = 'http://localhost:3000') {
@@ -332,7 +332,7 @@ class VeriSecurify {
 }
 
 // Usage
-$vs = new VeriSecurify();
+$vs = new YSecure();
 $result = $vs->register('user@example.com', 'John Doe');
 echo $result['verificationToken'];
 ?>
@@ -347,12 +347,12 @@ using System;
 using System.Net.Http;
 using Newtonsoft.Json;
 
-public class VeriSecurifyClient
+public class YSecureClient
 {
     private readonly HttpClient _httpClient;
     private readonly string _baseUrl;
 
-    public VeriSecurifyClient(string baseUrl = "http://localhost:3000")
+    public YSecureClient(string baseUrl = "http://localhost:3000")
     {
         _baseUrl = baseUrl;
         _httpClient = new HttpClient();
@@ -380,7 +380,7 @@ public class VeriSecurifyClient
 }
 
 // Usage
-var vs = new VeriSecurifyClient();
+var vs = new YSecureClient();
 var result = await vs.Register("user@example.com", "John Doe");
 Console.WriteLine(result.verificationToken);
 ```
@@ -399,7 +399,7 @@ import (
 	"net/http"
 )
 
-type VeriSecurifyClient struct {
+type YSecureClient struct {
 	BaseURL string
 	Client  *http.Client
 }
@@ -410,7 +410,7 @@ type RegisterRequest struct {
 	Phone string `json:"phone,omitempty"`
 }
 
-func (v *VeriSecurifyClient) Register(email, name, phone string) (map[string]interface{}, error) {
+func (v *YSecureClient) Register(email, name, phone string) (map[string]interface{}, error) {
 	req := RegisterRequest{email, name, phone}
 	body, _ := json.Marshal(req)
 	
@@ -431,7 +431,7 @@ func (v *VeriSecurifyClient) Register(email, name, phone string) (map[string]int
 
 // Usage
 func main() {
-	vs := &VeriSecurifyClient{
+	vs := &YSecureClient{
 		BaseURL: "http://localhost:3000",
 		Client:  &http.Client{},
 	}
@@ -474,7 +474,7 @@ Import this into Postman:
 ```json
 {
   "info": {
-    "name": "VeriSecurify",
+    "name": "YSecure",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -521,7 +521,7 @@ Enable debug logging:
 
 ```javascript
 // JavaScript
-const vs = new VeriSecurifyClient({
+const vs = new YSecureClient({
   baseUrl: 'http://localhost:3000',
   debug: true
 });
@@ -538,15 +538,15 @@ logging.basicConfig(level=logging.DEBUG)
 **CORS Error?**
 ```javascript
 // Use proxy if needed
-const vs = new VeriSecurifyClient({
-  baseUrl: 'http://localhost:3001/api/verisecurify'
+const vs = new YSecureClient({
+  baseUrl: 'http://localhost:3001/api/ysecure'
   // Your proxy should forward to http://localhost:3000
 });
 ```
 
 **Timeout?**
 ```javascript
-const vs = new VeriSecurifyClient({
+const vs = new YSecureClient({
   baseUrl: 'http://localhost:3000',
   timeout: 10000  // 10 seconds
 });

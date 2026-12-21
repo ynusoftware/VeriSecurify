@@ -48,14 +48,14 @@ const sendVerificationEmail = async (email, token, userName) => {
     const safeToken = escapeHtml(token);
     const safeUrl = escapeHtml(verificationUrl);
     const info = await transporter.sendMail({
-      from: process.env.MAIL_FROM || "noreply@verisecurify.com",
+      from: process.env.MAIL_FROM || "noreply@ysecure.com",
       to: email,
-      subject: "VeriSecurify - Verify Your Account",
+      subject: "YSecure - Verify Your Account",
       text: `Welcome, ${String(userName || "there")}! Verify your account using this link: ${verificationUrl}\nThis link expires in 24 hours.`,
       html: `
         <div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto">
           <div style="background:#174f91;color:white;padding:28px;text-align:center;border-radius:8px 8px 0 0">
-            <h1 style="margin:0">VeriSecurify</h1><p>Secure Account Verification</p>
+            <h1 style="margin:0">YSecure</h1><p>Secure Account Verification</p>
           </div>
           <div style="background:#f8f9fa;padding:36px;text-align:center">
             <h2>Welcome, ${safeName}!</h2>

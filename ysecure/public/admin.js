@@ -1,4 +1,4 @@
-let authToken = sessionStorage.getItem("verisecurify_admin_token");
+let authToken = sessionStorage.getItem("ysecure_admin_token");
 let refreshTimer;
 let eventPage = 1, userPage = 1;
 let eventPages = 1, userPages = 1;
@@ -28,7 +28,7 @@ async function api(path, options = {}) {
   const contentType = response.headers.get("content-type") || "";
   const data = contentType.includes("application/json") ? await response.json() : null;
   if (response.status === 401) {
-    sessionStorage.removeItem("verisecurify_admin_token"); authToken = null; clearInterval(refreshTimer);
+    sessionStorage.removeItem("ysecure_admin_token"); authToken = null; clearInterval(refreshTimer);
     showLogin("Your session expired. Please sign in again."); throw new Error("Session expired");
   }
   if (!response.ok || (data && data.ok === false)) throw new Error(data?.error || "Request failed");
@@ -129,13 +129,13 @@ $("loginForm").addEventListener("submit", async event => {
     const response = await fetch("/admin/login", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({password:$("password").value}) });
     const data = await response.json();
     if (!response.ok || !data.ok) throw new Error(data.error || "Sign in failed");
-    authToken = data.token; sessionStorage.setItem("verisecurify_admin_token", authToken); $("password").value = ""; showDashboard();
+    authToken = data.token; sessionStorage.setItem("ysecure_admin_token", authToken); $("password").value = ""; showDashboard();
   } catch (error) { showLogin(error.message); }
 });
 $("refreshButton").addEventListener("click", refreshAll);
 $("logoutButton").addEventListener("click", async () => {
   try { await fetch("/admin/logout", {method:"POST",headers:{Authorization:`Bearer ${authToken}`}}); } catch {}
-  sessionStorage.removeItem("verisecurify_admin_token"); authToken = null; clearInterval(refreshTimer); showLogin();
+  sessionStorage.removeItem("ysecure_admin_token"); authToken = null; clearInterval(refreshTimer); showLogin();
 });
 $("applyEventFilters").addEventListener("click", () => { eventPage = 1; loadEvents().catch(error => $("eventsBody").innerHTML = `<tr><td colspan="5" class="empty">${escapeText(error.message)}</td></tr>`); });
 $("applyUserFilters").addEventListener("click", () => { userPage = 1; loadUsers().catch(error => $("usersBody").innerHTML = `<tr><td colspan="6" class="empty">${escapeText(error.message)}</td></tr>`); });
@@ -175,7 +175,7 @@ $("exportEvents").addEventListener("click", async () => {
   try {
     const response = await api("/admin/events/export?" + queryString(currentEventFilters()));
     const blob = await response.blob(), url = URL.createObjectURL(blob);
-    const link = document.createElement("a"); link.href = url; link.download = "verisecurify-security-events.csv"; link.click();
+    const link = document.createElement("a"); link.href = url; link.download = "ysecure-security-events.csv"; link.click();
     URL.revokeObjectURL(url);
   } catch (error) { $("lastUpdated").textContent = error.message; }
   finally { button.disabled = false; }
