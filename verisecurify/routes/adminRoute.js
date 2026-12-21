@@ -193,7 +193,7 @@ router.get("/users", authenticate, (req, res) => {
 router.post("/users/:id/mark-malicious", authenticate, (req, res) => {
   const id = String(req.params.id || "");
   if (!/^[a-f0-9]{32}$/i.test(id)) return res.status(400).json({ ok:false, error:"Invalid account ID" });
-  const reason = safeText(req.body.reason) || "Marked malicious by administrator";
+  const reason = safeText(req.body?.reason) || "Marked malicious by administrator";
   const user = userStore.markUserMalicious(id, reason);
   if (!user) return res.status(404).json({ ok:false, error:"Account not found" });
   audit("security.account_marked_malicious", "high", "An account was quarantined by an administrator.", "admin-console", { accountId:id });
