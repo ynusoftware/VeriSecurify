@@ -53,12 +53,20 @@ async function refreshAll() {
 }
 function renderChart(points) {
   const chart = $("activityChart");
+  chart.replaceChildren();
   const max = Math.max(1, ...points.map(point => point.count));
-  chart.innerHTML = points.map((point, index) => {
-    const height = Math.max(3, Math.round(point.count / max * 100));
-    const label = new Date(point.hour).toLocaleTimeString([], { hour: "2-digit" });
-    return `<div class="chart-column" title="${escapeText(label)} · ${point.count} events"><div class="chart-bar" style="height:${height}%"></div><small>${index % 3 === 0 ? escapeText(label) : ""}</small></div>`;
-  }).join("");
+  points.forEach((point, index) => {
+    const column = document.createElement("div");
+    column.className = "chart-column";
+    column.title = `${new Date(point.hour).toLocaleTimeString([], { hour: "2-digit" })} · ${point.count} events`;
+    const bar = document.createElement("div");
+    bar.className = "chart-bar";
+    bar.style.height = `${Math.max(3, Math.round(point.count / max * 100))}%`;
+    const label = document.createElement("small");
+    label.textContent = index % 3 === 0 ? new Date(point.hour).toLocaleTimeString([], { hour: "2-digit" }) : "";
+    column.append(bar, label);
+    chart.appendChild(column);
+  });
 }
 async function loadHealth() {
   try {
