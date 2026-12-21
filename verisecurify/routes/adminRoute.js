@@ -7,6 +7,9 @@ const path = require("path");
 
 const router = express.Router();
 const sessions = new Map();
+const loginAttempts = new Map();
+const LOGIN_WINDOW_MS = 15 * 60 * 1000;
+const MAX_LOGIN_ATTEMPTS = 5;
 const SESSION_TTL_MS = 30 * 60 * 1000;
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD;
 
@@ -23,6 +26,13 @@ const authenticate = (req, res, next) => {
 };
 
 router.post("/login", (req, res) => {
+  const ip = req.ip || "unknown";
+  const now = Date.now();
+  const attempts = (loginAttempts.get(ip) || []).filter(time => now - time < LOGIN_WINDOW_MS);
+  if (attempts.length >= MAX_LOGIN_ATTEMPTS) {
+    loginAttempts.set(ip, attempts);
+    return res.status(429).json({ ok:false, error:"Too many sign-in attempts. Try again in 15 minutes." });
+  }
   if (!ADMIN_PASSWORD || ADMIN_PASSWORD.length < 16) {
     return res.status(503).json({ ok: false, error: "Admin login is not configured. Set ADMIN_PASSWORD to a value of at least 16 characters." });
   }
@@ -30,8 +40,11 @@ router.post("/login", (req, res) => {
   const expected = Buffer.from(ADMIN_PASSWORD);
   const supplied = Buffer.from(password);
   if (expected.length !== supplied.length || !crypto.timingSafeEqual(expected, supplied)) {
+    attempts.push(now);
+    loginAttempts.set(ip, attempts);
     return res.status(401).json({ ok: false, error: "Invalid password" });
   }
+  loginAttempts.delete(ip);
   const token = crypto.randomBytes(32).toString("hex");
   sessions.set(token, { expiresAt: Date.now() + SESSION_TTL_MS });
   res.json({ ok: true, token, expiresIn: SESSION_TTL_MS / 1000 });
