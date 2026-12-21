@@ -99,3 +99,10 @@ function showError(message) {
 function closeError() {
   document.getElementById("errorNotification").classList.add("hidden");
 }
+
+const linkToken = new URLSearchParams(window.location.search).get("token");
+if (linkToken) {
+  document.getElementById("verificationToken").value = linkToken;
+  goToStep(2);
+  verifyEmail();
+}
