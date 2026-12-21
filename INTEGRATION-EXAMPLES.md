@@ -21,11 +21,11 @@ Copy-paste ready code snippets for common frameworks and languages.
   </form>
 
   <script>
-    const vs = new YSecureClient({ baseUrl: 'https://yourdomain.com' });
+    const ysecure = new YSecureClient({ baseUrl: 'https://yourdomain.com' });
     
     document.getElementById('reg').onsubmit = async (e) => {
       e.preventDefault();
-      const r = await vs.registerUser(
+      const r = await ysecure.registerUser(
         document.getElementById('email').value,
         document.getElementById('name').value
       );
@@ -49,13 +49,13 @@ export function VerifyForm() {
   const [token, setToken] = useState('');
   const [status, setStatus] = useState('form');
 
-  const vs = new YSecureClient({
-    baseUrl: process.env.REACT_APP_VS_URL || 'http://localhost:3000'
+  const ysecure = new YSecureClient({
+    baseUrl: process.env.REACT_APP_YSECURE_URL || 'http://localhost:3000'
   });
 
   const register = async (e) => {
     e.preventDefault();
-    const r = await vs.registerUser(email, name);
+    const r = await ysecure.registerUser(email, name);
     if (r.ok) {
       setToken(r.verificationToken);
       setStatus('verify');
@@ -65,7 +65,7 @@ export function VerifyForm() {
   };
 
   const verify = async () => {
-    const r = await vs.verifyEmail(token);
+    const r = await ysecure.verifyEmail(token);
     if (r.ok) {
       setStatus('success');
     } else {
@@ -126,12 +126,12 @@ const name = ref('');
 const token = ref('');
 const step = ref(1);
 
-const vs = new YSecureClient({
-  baseUrl: import.meta.env.VITE_VS_URL || 'http://localhost:3000'
+const ysecure = new YSecureClient({
+  baseUrl: import.meta.env.VITE_YSECURE_URL || 'http://localhost:3000'
 });
 
 async function register() {
-  const r = await vs.registerUser(email.value, name.value);
+  const r = await ysecure.registerUser(email.value, name.value);
   if (r.ok) {
     token.value = r.verificationToken;
     step.value = 2;
@@ -139,7 +139,7 @@ async function register() {
 }
 
 async function verify() {
-  const r = await vs.verifyEmail(token.value);
+  const r = await ysecure.verifyEmail(token.value);
   if (r.ok) {
     step.value = 3;
   }
@@ -156,8 +156,8 @@ const express = require('express');
 const YSecureClient = require('ysecure-client');
 
 const app = express();
-const vs = new YSecureClient({
-  baseUrl: process.env.VS_BASE_URL || 'http://localhost:3000'
+const ysecure = new YSecureClient({
+  baseUrl: process.env.YSECURE_BASE_URL || 'http://localhost:3000'
 });
 
 app.use(express.json());
@@ -167,7 +167,7 @@ app.post('/api/register', async (req, res) => {
   const { email, name, phone } = req.body;
   
   try {
-    const result = await vs.registerUser(email, name, phone);
+    const result = await ysecure.registerUser(email, name, phone);
     res.json(result);
   } catch (error) {
     res.status(500).json({ ok: false, error: error.message });
@@ -177,7 +177,7 @@ app.post('/api/register', async (req, res) => {
 // Verify route
 app.get('/api/verify/:token', async (req, res) => {
   try {
-    const result = await vs.verifyEmail(req.params.token);
+    const result = await ysecure.verifyEmail(req.params.token);
     if (result.ok) {
       // Store user in your database
       res.json(result);
@@ -191,7 +191,7 @@ app.get('/api/verify/:token', async (req, res) => {
 
 // Get verified users
 app.get('/api/users/verified', async (req, res) => {
-  const result = await vs.getVerifiedUsers();
+  const result = await ysecure.getVerifiedUsers();
   res.json(result);
 });
 
@@ -230,10 +230,10 @@ class YSecure:
 
 # Usage
 vs = YSecure()
-result = vs.register('user@example.com', 'John Doe', '+1234567890')
+result = ysecure.register('user@example.com', 'John Doe', '+1234567890')
 print(result['verificationToken'])
 
-verify_result = vs.verify(result['verificationToken'])
+verify_result = ysecure.verify(result['verificationToken'])
 print(verify_result)
 ```
 
@@ -248,13 +248,13 @@ from django.http import JsonResponse
 import requests
 import os
 
-VS_BASE_URL = os.getenv('YSECURE_BASE_URL', 'http://localhost:3000')
+YSECURE_BASE_URL = os.getenv('YSECURE_BASE_URL', 'http://localhost:3000')
 
 def register_user(request):
     if request.method == 'POST':
         data = request.POST
         response = requests.post(
-            f'{VS_BASE_URL}/auth/register',
+            f'{YSECURE_BASE_URL}/auth/register',
             json={
                 'email': data.get('email'),
                 'name': data.get('name'),
@@ -264,7 +264,7 @@ def register_user(request):
         return JsonResponse(response.json())
 
 def verify_email(request, token):
-    response = requests.get(f'{VS_BASE_URL}/auth/verify/{token}')
+    response = requests.get(f'{YSECURE_BASE_URL}/auth/verify/{token}')
     if response.json().get('ok'):
         # Save verified user to your database
         pass
@@ -381,7 +381,7 @@ public class YSecureClient
 
 // Usage
 var vs = new YSecureClient();
-var result = await vs.Register("user@example.com", "John Doe");
+var result = await ysecure.Register("user@example.com", "John Doe");
 Console.WriteLine(result.verificationToken);
 ```
 
@@ -435,7 +435,7 @@ func main() {
 		BaseURL: "http://localhost:3000",
 		Client:  &http.Client{},
 	}
-	result, _ := vs.Register("user@example.com", "John Doe", "")
+	result, _ := ysecure.Register("user@example.com", "John Doe", "")
 	println(result["verificationToken"].(string))
 }
 ```
@@ -521,7 +521,7 @@ Enable debug logging:
 
 ```javascript
 // JavaScript
-const vs = new YSecureClient({
+const ysecure = new YSecureClient({
   baseUrl: 'http://localhost:3000',
   debug: true
 });
@@ -538,7 +538,7 @@ logging.basicConfig(level=logging.DEBUG)
 **CORS Error?**
 ```javascript
 // Use proxy if needed
-const vs = new YSecureClient({
+const ysecure = new YSecureClient({
   baseUrl: 'http://localhost:3001/api/ysecure'
   // Your proxy should forward to http://localhost:3000
 });
@@ -546,7 +546,7 @@ const vs = new YSecureClient({
 
 **Timeout?**
 ```javascript
-const vs = new YSecureClient({
+const ysecure = new YSecureClient({
   baseUrl: 'http://localhost:3000',
   timeout: 10000  // 10 seconds
 });

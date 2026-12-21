@@ -1,6 +1,6 @@
 # YSecure
 
-YSecure is an account-verification and website-security service with an admin security operations console.
+YSecure is an API-first account-verification and website-security platform with an administrator security operations console.
 
 ## What it includes
 
