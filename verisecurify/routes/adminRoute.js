@@ -111,7 +111,7 @@ router.get("/dashboard", authenticate, (req, res) => {
     const events = eventStore.listEvents(5000);
     const since = Date.now() - 24 * 60 * 60 * 1000;
     const last24h = events.filter(event => Date.parse(event.timestamp) >= since);
-    const verified = users.filter(user => user.verified).length;
+    const verified = users.filter(user => user.verified && !user.malicious).length;
     const bySeverity = { info: 0, warning: 0, high: 0 };
     for (const event of last24h) if (bySeverity[event.severity] !== undefined) bySeverity[event.severity]++;
     const hourly = Array.from({ length: 24 }, (_, index) => {
