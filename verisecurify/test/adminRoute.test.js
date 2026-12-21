@@ -82,7 +82,7 @@ test("dashboard, health, event filters, and CSV export return expected shapes", 
 test("admins can review risk, quarantine, restore, and remove an account", async () => {
   const ip = "203.0.113.77";
   const user = userStore.registerUser("abuse-test@example.invalid", "Abuse Test", "", "email", abuseDetector.ipHash(ip));
-  for (let index = 0; index < 10; index++) abuseDetector.recordSignal({ ip, type:"registration_attempt" });
+  for (let index = 0; index < 10; index++) { abuseDetector.recordSignal({ ip, type:"registration_attempt" }); abuseDetector.recordSignal({ ip, type:"registration", accountId:`synthetic-${index}` }); }
   const headers = { authorization:`Bearer ${token}`, "content-type":"application/json" };
 
   const listing = await fetch(baseUrl + "/admin/users?risk=high", { headers });
