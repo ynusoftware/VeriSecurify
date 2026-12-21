@@ -1,137 +1,73 @@
 # VeriSecurify
 
-A production-grade, bulletproof IP verification and logging system designed to run safely inside containerized environments. Features end-to-end verification workflows, OAuth integration, and real-time admin dashboard.
+VeriSecurify is an API-first account verification and website security project. It provides account verification, OAuth integration, request logging, a protected admin console, and an isolated demo lab.
 
-## Features
+## Current features
 
-✅ **Multi-Step Verification Flow**
-- User registration with email, name, and phone
-- Email verification with token system
-- Fallback token display for testing
-- OAuth support (Google, Discord)
+- Email registration and verification, plus Google/Discord OAuth
+- REST endpoints returning JSON
+- Structured security-event timeline (including synthetic demo events)
+- Admin dashboard with user, verification, request, and security-event summaries
+- Admin sessions issued as random opaque tokens, held in memory, and expiring after 30 minutes
+- Demo lab for synthetic registration, verification, request-check, and rate-limit events
+- Helmet security headers and bounded JSON request bodies
+- Website reachability checks restricted to public HTTP/HTTPS destinations on standard ports
 
-✅ **Security**
-- No comments in code (clean, production-ready)
-- Input sanitization (XSS, log injection prevention)
-- Log Forging/Log Injection elimination
-- Helmet security headers (XSS, Clickjacking, MIME-sniffing, HSTS)
-- X-Forwarded-For header support for proxy environments
-- Command injection prevention (execFile instead of shell)
+## Requirements
 
-✅ **IP Logging & Tracking**
-- Logs user IP addresses with timestamps
-- Separated security boundaries (config, middleware, services, routes, utils)
-- Real-time log viewer in admin dashboard
-- IP geolocation data display
+- Node.js 18 or newer
+- Python 3 if retaining the existing IP log processor
+- SMTP credentials for email delivery
+- OAuth credentials if enabling Google or Discord login
 
-✅ **Admin Dashboard**
-- Real-time verification statistics
-- User management interface
-- IP log viewer
-- Dashboard authentication (password protected)
-- Auto-refresh every 5 seconds
-
-✅ **API-First Architecture**
-- RESTful endpoints for all operations
-- JSON responses
-- Comprehensive error handling
-- Ready for integration with other platforms
-
-## Project Structure
-
-```
-verisecurify/
-├── config/serverConfig.js
-├── middleware/
-│   ├── proxyHandler.js
-│   └── securityHeaders.js
-├── services/
-│   ├── loggerService.js
-│   ├── userStore.js
-│   └── emailService.js
-├── routes/
-│   ├── authRoute.js
-│   ├── verifyRoute.js
-│   └── adminRoute.js
-├── utils/logProcessor.py
-├── public/
-│   ├── index.html
-│   ├── admin.html
-│   ├── style.css
-│   ├── admin-style.css
-│   ├── app.js
-│   ├── admin.js
-│   └── logo.svg
-├── data/users.json
-├── ip-log.txt
-├── package.json
-├── server.js
-└── SETUP.md
-```
-
-## Quick Start
+## Quick start
 
 ```bash
 cd verisecurify
 npm install
+```
+
+Set a strong admin password (at least 16 characters) before starting.
+
+PowerShell:
+```powershell
+$env:ADMIN_PASSWORD = "replace-with-a-long-random-secret"
 npm start
 ```
 
-Access:
-- **User Portal:** http://localhost:3000/
-- **Admin Dashboard:** http://localhost:3000/admin (password: admin123)
-
-## API Endpoints
-
-**Register:** `POST /auth/register`
-```json
-{"email": "user@example.com", "name": "John Doe", "phone": "+1234567890"}
+Bash:
+```bash
+export ADMIN_PASSWORD="replace-with-a-long-random-secret"
+npm start
 ```
 
-**Verify:** `GET /auth/verify/{token}`
+Open:
+- User portal: http://localhost:3000/
+- Admin console: http://localhost:3000/admin
+- Demo lab: http://localhost:3000/demo
 
-**Users:** `GET /auth/users`
+The old default password `admin123` is no longer accepted. Admin sessions are stored in process memory; restarting the server invalidates them. Use HTTPS and an appropriate deployment proxy in production.
 
-**Admin Stats:** `GET /admin/dashboard` (with Bearer auth)
+## Demo lab
 
-## Environment Variables
+The demo lab creates synthetic events only. Its events are stored in `data/security-events.json`, separately from registered users. It does not create real accounts or send traffic to external targets.
 
-```bash
+## Environment variables
+
+```text
 PORT=3000
 NODE_ENV=production
-ADMIN_PASSWORD=your-password
-
-# Optional SMTP
-SMTP_HOST=smtp.gmail.com
+ADMIN_PASSWORD=use-a-long-random-secret
+SMTP_HOST=
 SMTP_PORT=587
-SMTP_USER=your-email@gmail.com
-SMTP_PASS=your-password
+SMTP_USER=
+SMTP_PASS=
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=
+DISCORD_CLIENT_ID=
+DISCORD_CLIENT_SECRET=
 ```
 
-## Security Features
+## Important deployment notes
 
-- Zero comments (production-grade)
-- Input sanitization (prevents log injection)
-- Helmet security headers
-- X-Forwarded-For support
-- Safe command execution (no shell injection)
-- Universal error handling (no stack traces leaked)
-
-## IP Logging
-
-Logs are stored in `ip-log.txt`:
-```
-IP|Timestamp
-178.130.188.196|2026-07-12T14:43:17.058Z
-```
-
-Access via admin dashboard for real-time viewing.
-
-## Docker Deployment
-
-```bash
-docker build -t verisecurify .
-docker run -d -p 3000:3000 -e ADMIN_PASSWORD=secure verisecurify
-```
-
-See SETUP.md for comprehensive deployment guide.
+This repository is still under active development and is not yet certified as production-ready. Review OAuth callback configuration, email-token handling, forwarded-proxy trust, persistent storage, rate limiting, and operational monitoring before public deployment. The in-memory admin session store is intended as a simple single-process baseline, not a distributed session system.
