@@ -24,22 +24,31 @@ const generateVerificationToken = () => crypto.randomBytes(32).toString("hex");
 const registerUser = (email, name, phone, source) => {
   const users = loadUsers();
   const userId = crypto.randomBytes(16).toString("hex");
+  const verificationToken = generateVerificationToken();
   users[userId] = {
     id:userId, email:String(email).trim().toLowerCase(), name:String(name).trim(),
-    phone:String(phone || ""), source, verificationToken:generateVerificationToken(),
+    phone:String(phone || ""), source,
+    verificationTokenHash:crypto.createHash("sha256").update(verificationToken).digest("hex"),
+    verificationExpiresAt:new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
     verified:false, createdAt:new Date().toISOString(), updatedAt:new Date().toISOString()
   };
   saveUsers(users);
-  return users[userId];
+  return { ...users[userId], verificationToken };
 };
 
 const verifyUserByToken = token => {
   if (typeof token !== "string" || !/^[a-f0-9]{64}$/i.test(token)) return null;
   const users = loadUsers();
+  const tokenHash = crypto.createHash("sha256").update(token).digest("hex");
   for (const user of Object.values(users)) {
-    if (user.verificationToken && crypto.timingSafeEqual(Buffer.from(user.verificationToken), Buffer.from(token))) {
+    const storedHash = user.verificationTokenHash ||
+      (user.verificationToken ? crypto.createHash("sha256").update(user.verificationToken).digest("hex") : null);
+    const notExpired = !user.verificationExpiresAt || Date.parse(user.verificationExpiresAt) > Date.now();
+    if (storedHash && notExpired && crypto.timingSafeEqual(Buffer.from(storedHash), Buffer.from(tokenHash))) {
       user.verified = true;
       user.verificationToken = null;
+      user.verificationTokenHash = null;
+      user.verificationExpiresAt = null;
       user.updatedAt = new Date().toISOString();
       saveUsers(users);
       return user;
@@ -70,6 +79,8 @@ const registerOAuthUser = (provider, providerId, email, name, photo) => {
   user.photo = photo;
   user.verified = true;
   user.verificationToken = null;
+  user.verificationTokenHash = null;
+  user.verificationExpiresAt = null;
   const users = loadUsers(); users[user.id] = user; saveUsers(users);
   return user;
 };
