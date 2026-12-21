@@ -11,6 +11,8 @@ VeriSecurify is an account-verification and website-security service with an adm
 - Admin dashboard with account metrics, hourly activity, and service health
 - Searchable audit-event explorer and CSV export
 - Synthetic demo lab at `/demo`
+- Abuse-risk scoring from privacy-preserving IP hashes and account activity signals
+- Admin quarantine, restore, and permanent account removal controls
 
 ## Run locally
 
