@@ -4,6 +4,7 @@ const GoogleStrategy = require("passport-google-oauth20").Strategy;
 const DiscordStrategy = require("passport-discord").Strategy;
 const userStore = require("../services/userStore");
 const eventStore = require("../services/eventStore");
+const abuseDetector = require("../services/abuseDetector");
 const { logTransaction } = require("../services/loggerService");
 const { sendVerificationEmail } = require("../services/emailService");
 
@@ -68,7 +69,9 @@ if (process.env.DISCORD_CLIENT_ID && process.env.DISCORD_CLIENT_SECRET) {
 
 router.post("/register", async (req, res, next) => {
   const ip = getClientIp(req);
+  abuseDetector.recordSignal({ ip, type:"registration_attempt" });
   if (!consumeRateLimit(`register:${ip}`, 5)) {
+    abuseDetector.recordSignal({ ip, type:"registration_rate_limited" });
     audit("security.rate_limited", "warning", "Account registration was rate limited.");
     return res.status(429).json({ ok:false, error:"Too many registration attempts. Try again in 15 minutes." });
   }
@@ -81,7 +84,8 @@ router.post("/register", async (req, res, next) => {
     }
     if (userStore.findUserByEmail(email)) return res.status(409).json({ ok:false, error:"Email already registered" });
 
-    const user = userStore.registerUser(email, name, phone, "email");
+    const user = userStore.registerUser(email, name, phone, "email", abuseDetector.ipHash(ip));
+    abuseDetector.recordSignal({ ip, type:"registration", accountId:user.id });
     await logTransaction(ip, new Date().toISOString());
     const emailResult = await sendVerificationEmail(email, user.verificationToken, name);
     audit("auth.registered", emailResult.success ? "info" : "warning", "A new email account registration was created.");
@@ -103,7 +107,9 @@ router.post("/register", async (req, res, next) => {
 
 router.post("/resend-verification", async (req, res, next) => {
   const ip = getClientIp(req);
+  abuseDetector.recordSignal({ ip, type:"resend_request" });
   if (!consumeRateLimit(`resend:${ip}`, 3)) {
+    abuseDetector.recordSignal({ ip, type:"resend_rate_limited" });
     audit("security.rate_limited", "warning", "Verification email resend was rate limited.");
     return res.status(429).json({ ok:false, error:"Too many resend requests. Try again in 15 minutes." });
   }
@@ -120,7 +126,10 @@ router.post("/resend-verification", async (req, res, next) => {
 router.get("/verify/:token", async (req, res, next) => {
   try {
     const user = userStore.verifyUserByToken(req.params.token);
-    if (!user) return res.status(404).json({ ok:false, error:"Invalid or expired verification token" });
+    if (!user) {
+      abuseDetector.recordSignal({ ip:getClientIp(req), type:"verification_failed" });
+      return res.status(404).json({ ok:false, error:"Invalid or expired verification token" });
+    }
     await logTransaction(getClientIp(req), new Date().toISOString());
     audit("auth.verified", "info", "An account email address was verified.");
     res.json({ ok:true, userId:user.id, email:user.email, verified:true, message:"Email verification successful" });
