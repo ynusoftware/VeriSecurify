@@ -3,6 +3,8 @@ let refreshTimer;
 let eventPage = 1, userPage = 1;
 let eventPages = 1, userPages = 1;
 const $ = id => document.getElementById(id);
+const knownEventTypes = ["demo.registration","demo.verification","demo.rate_limit","demo.request_check","verification.website","auth.registered","auth.verified","auth.login_failed","security.admin_login","security.admin_login_failed","security.admin_logout","security.rate_limited","security.website_check"];
+for (const type of knownEventTypes) { const option = document.createElement("option"); option.value = type; option.textContent = type; $("eventType").appendChild(option); }
 const escapeText = value => String(value ?? "").replace(/[&<>"']/g, char => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" })[char]);
 const formatDate = value => value ? new Date(value).toLocaleString() : "—";
 const formatUptime = seconds => {
