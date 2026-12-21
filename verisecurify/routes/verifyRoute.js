@@ -7,30 +7,26 @@ const { logTransaction } = require("../services/loggerService");
 const eventStore = require("../services/eventStore");
 
 const router = express.Router();
-
-const getClientIp = req => {
-  const forwarded = req.headers["x-forwarded-for"];
-  if (typeof forwarded === "string") return forwarded.split(",")[0].trim();
-  if (Array.isArray(forwarded)) return forwarded[0].trim();
-  return req.ip || "unknown";
-};
+const getClientIp = req => req.ip || "unknown";
 
 const isPublicAddress = address => {
   const family = net.isIP(address);
   if (family === 4) {
-    const octets = address.split(".").map(Number);
-    const [a,b] = octets;
+    const [a,b] = address.split(".").map(Number);
     return !(a === 0 || a === 10 || a === 127 || a >= 224 ||
       (a === 100 && b >= 64 && b <= 127) ||
       (a === 169 && b === 254) || (a === 172 && b >= 16 && b <= 31) ||
-      (a === 192 && b === 168) || (a === 192 && b === 0) ||
-      (a === 198 && (b === 18 || b === 19)) || (a === 198 && b === 51) ||
+      (a === 192 && (b === 0 || b === 168)) ||
+      (a === 198 && (b === 18 || b === 19 || b === 51)) ||
       (a === 203 && b === 0));
   }
   if (family === 6) {
     const normalized = address.toLowerCase();
     if (normalized.startsWith("::ffff:")) return isPublicAddress(normalized.slice(7));
-    return normalized.startsWith("2") || normalized.startsWith("3");
+    if (!(normalized.startsWith("2") || normalized.startsWith("3"))) return false;
+    if (normalized.startsWith("2001:db8:") || normalized.startsWith("2001:0:") ||
+        normalized.startsWith("2001:20:") || normalized.startsWith("2002:")) return false;
+    return true;
   }
   return false;
 };
@@ -48,7 +44,7 @@ const verifyWebsite = async targetUrl => {
   let addresses;
   try {
     addresses = net.isIP(parsedUrl.hostname)
-      ? [{ address: parsedUrl.hostname, family: net.isIP(parsedUrl.hostname) }]
+      ? [{ address:parsedUrl.hostname, family:net.isIP(parsedUrl.hostname) }]
       : await dns.lookup(parsedUrl.hostname, { all:true, verbatim:true });
   } catch { return { verified:false, error:"Hostname could not be resolved" }; }
   if (!addresses.length || addresses.some(item => !isPublicAddress(item.address))) {
