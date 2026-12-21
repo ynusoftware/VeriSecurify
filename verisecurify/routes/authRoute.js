@@ -31,7 +31,7 @@ const audit = (type, severity, message, source = "authentication-api") => {
 passport.serializeUser((user, done) => done(null, user.id));
 passport.deserializeUser((id, done) => {
   const users = userStore.loadUsers();
-  done(null, users[id] || null);
+  done(null, users[id] && !users[id].malicious ? users[id] : null);
 });
 
 if (process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET) {
