@@ -3,7 +3,7 @@ let refreshTimer;
 let eventPage = 1, userPage = 1;
 let eventPages = 1, userPages = 1;
 const $ = id => document.getElementById(id);
-const knownEventTypes = ["demo.registration","demo.verification","demo.rate_limit","demo.request_check","verification.website","auth.registered","auth.verified","auth.login_failed","security.admin_login","security.admin_login_failed","security.admin_logout","security.rate_limited","security.website_check"];
+const knownEventTypes = ["demo.registration","demo.verification","demo.rate_limit","demo.request_check","verification.website","auth.registered","auth.verified","auth.login_failed","security.admin_login","security.admin_login_failed","security.admin_logout","security.rate_limited","security.website_check","security.account_marked_malicious","security.account_malicious_cleared","security.account_removed"];
 for (const type of knownEventTypes) { const option = document.createElement("option"); option.value = type; option.textContent = type; $("eventType").appendChild(option); }
 const escapeText = value => String(value ?? "").replace(/[&<>"']/g, char => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" })[char]);
 const formatDate = value => value ? new Date(value).toLocaleString() : "—";
@@ -42,6 +42,7 @@ async function refreshAll() {
     $("verifiedHint").textContent = `${stats.pendingUsers} pending verification`;
     $("statEvents").textContent = stats.eventsLast24Hours;
     $("statSecurity").textContent = stats.securitySignals;
+    $("statRisk").textContent = stats.highRiskUsers ?? 0;
     $("activeSessions").textContent = stats.activeSessions;
     $("eventBreakdown").textContent = `Info ${stats.bySeverity.info} · Warning ${stats.bySeverity.warning} · High ${stats.bySeverity.high}`;
     renderChart(stats.hourly || []);
@@ -102,16 +103,25 @@ async function loadEvents() {
   $("eventPrev").disabled = eventPage <= 1; $("eventNext").disabled = eventPage >= eventPages;
 }
 async function loadUsers() {
-  const query = queryString({ search: $("userSearch").value.trim(), status: $("userStatus").value, page: userPage, limit: 25 });
+  const query = queryString({ search: $("userSearch").value.trim(), status: $("userStatus").value, risk: $("userRisk").value, page: userPage, limit: 25 });
   const data = await api("/admin/users?" + query);
   userPages = data.pages;
   $("userCount").textContent = `${data.total} accounts`;
   const body = $("usersBody");
-  if (!data.users.length) body.innerHTML = '<tr><td colspan="4" class="empty">No accounts match this search.</td></tr>';
-  else body.innerHTML = data.users.map(user => `<tr><td><strong>${escapeText(user.name || "Unnamed user")}</strong><small class="event-type">${escapeText(user.email)} · ${escapeText(user.id.slice(0, 8))}</small></td><td><span class="user-status ${user.verified ? "verified" : "pending"}">${user.verified ? "Verified" : "Pending"}</span></td><td>${escapeText(user.source)}</td><td>${escapeText(formatDate(user.createdAt))}</td></tr>`).join("");
+  if (!data.users.length) body.innerHTML = '<tr><td colspan="6" class="empty">No accounts match this search.</td></tr>';
+  else body.innerHTML = data.users.map(user => {
+    const status = user.malicious ? "Malicious" : user.verified ? "Verified" : "Pending";
+    const statusClass = user.malicious ? "malicious" : user.verified ? "verified" : "pending";
+    const riskTitle = (user.riskReasons || []).join(" ");
+    const action = user.malicious
+      ? `<button class="ghost moderation-action" data-action="clear" data-id="${escapeText(user.id)}">Clear flag</button>`
+      : `<button class="ghost moderation-action danger-action" data-action="flag" data-id="${escapeText(user.id)}">Mark malicious</button>`;
+    return `<tr><td><strong>${escapeText(user.name || "Unnamed user")}</strong><small class="event-type">${escapeText(user.email)} · ${escapeText(user.id.slice(0, 8))}</small></td><td><span class="user-status ${statusClass}">${status}</span></td><td><span class="risk-score ${escapeText(user.riskLevel)}" title="${escapeText(riskTitle)}">${user.riskScore}/100 · ${escapeText(user.riskLevel)}</span></td><td>${escapeText(user.source)}</td><td>${escapeText(formatDate(user.createdAt))}</td><td><div class="user-actions">${action}<button class="ghost moderation-action danger-action" data-action="remove" data-id="${escapeText(user.id)}">Remove</button></div></td></tr>`;
+  }).join("");
   $("userPageInfo").textContent = `Page ${userPage} of ${userPages} · ${data.total} accounts`;
   $("userPrev").disabled = userPage <= 1; $("userNext").disabled = userPage >= userPages;
 }
+
 $("loginForm").addEventListener("submit", async event => {
   event.preventDefault(); $("loginError").textContent = "";
   try {
@@ -127,9 +137,36 @@ $("logoutButton").addEventListener("click", async () => {
   sessionStorage.removeItem("verisecurify_admin_token"); authToken = null; clearInterval(refreshTimer); showLogin();
 });
 $("applyEventFilters").addEventListener("click", () => { eventPage = 1; loadEvents().catch(error => $("eventsBody").innerHTML = `<tr><td colspan="5" class="empty">${escapeText(error.message)}</td></tr>`); });
-$("applyUserFilters").addEventListener("click", () => { userPage = 1; loadUsers().catch(error => $("usersBody").innerHTML = `<tr><td colspan="4" class="empty">${escapeText(error.message)}</td></tr>`); });
+$("applyUserFilters").addEventListener("click", () => { userPage = 1; loadUsers().catch(error => $("usersBody").innerHTML = `<tr><td colspan="6" class="empty">${escapeText(error.message)}</td></tr>`); });
 $("eventPrev").addEventListener("click", () => { eventPage = Math.max(1, eventPage - 1); loadEvents(); });
 $("eventNext").addEventListener("click", () => { eventPage = Math.min(eventPages, eventPage + 1); loadEvents(); });
+
+$("usersBody").addEventListener("click", async event => {
+  const button = event.target.closest("button[data-action]");
+  if (!button) return;
+  const { action, id } = button.dataset;
+  if (action === "remove" && !confirm("Permanently remove this account? This cannot be undone.")) return;
+  let reason = "";
+  if (action === "flag") {
+    reason = prompt("Why is this account being marked malicious?") || "";
+    if (!reason.trim()) return;
+  }
+  button.disabled = true;
+  try {
+    if (action === "remove") {
+      await api("/admin/users/" + encodeURIComponent(id), { method:"DELETE" });
+    } else {
+      await api("/admin/users/" + encodeURIComponent(id) + (action === "flag" ? "/mark-malicious" : "/clear-malicious"), {
+        method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ reason })
+      });
+    }
+    await refreshAll();
+  } catch (error) {
+    alert(error.message);
+    button.disabled = false;
+  }
+});
+
 $("userPrev").addEventListener("click", () => { userPage = Math.max(1, userPage - 1); loadUsers(); });
 $("userNext").addEventListener("click", () => { userPage = Math.min(userPages, userPage + 1); loadUsers(); });
 $("exportEvents").addEventListener("click", async () => {
