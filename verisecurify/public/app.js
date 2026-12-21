@@ -35,11 +35,11 @@ document.getElementById("registrationForm").addEventListener("submit", async (e)
     }
 
     currentUser.userId = data.userId;
-    currentUser.verificationToken = data.verificationToken;
+    currentUser.verificationToken = data.developmentVerificationToken || "";
     document.getElementById("emailDisplay").textContent = email;
     
-    if (data.verificationToken) {
-      document.getElementById("verificationToken").value = data.verificationToken;
+    if (data.developmentVerificationToken) {
+      document.getElementById("verificationToken").value = data.developmentVerificationToken;
     }
     
     goToStep(2);
