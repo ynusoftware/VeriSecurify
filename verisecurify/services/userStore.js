@@ -21,14 +21,14 @@ const saveUsers = users => {
 };
 const generateVerificationToken = () => crypto.randomBytes(32).toString("hex");
 
-const registerUser = (email, name, phone, source) => {
+const registerUser = (email, name, phone, source, ipHash = null) => {
   const users = loadUsers();
   const userId = crypto.randomBytes(16).toString("hex");
   const verificationToken = generateVerificationToken();
   users[userId] = {
     id:userId, email:String(email).trim().toLowerCase(), name:String(name).trim(),
-    phone:String(phone || ""), source,
-    verificationTokenHash:crypto.createHash("sha256").update(verificationToken).digest("hex"),
+    phone:String(phone || ""), source, ipHash,
+    malicious:false, verificationTokenHash:crypto.createHash("sha256").update(verificationToken).digest("hex"),
     verificationExpiresAt:new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
     verified:false, createdAt:new Date().toISOString(), updatedAt:new Date().toISOString()
   };
@@ -44,7 +44,7 @@ const verifyUserByToken = token => {
     const storedHash = user.verificationTokenHash ||
       (user.verificationToken ? crypto.createHash("sha256").update(user.verificationToken).digest("hex") : null);
     const notExpired = !user.verificationExpiresAt || Date.parse(user.verificationExpiresAt) > Date.now();
-    if (storedHash && notExpired && crypto.timingSafeEqual(Buffer.from(storedHash), Buffer.from(tokenHash))) {
+    if (!user.malicious && storedHash && notExpired && crypto.timingSafeEqual(Buffer.from(storedHash), Buffer.from(tokenHash))) {
       user.verified = true;
       user.verificationToken = null;
       user.verificationTokenHash = null;
@@ -61,7 +61,7 @@ const rotateVerificationToken = email => {
   const normalizedEmail = String(email || "").trim().toLowerCase();
   const users = loadUsers();
   const user = Object.values(users).find(item => item.email.toLowerCase() === normalizedEmail && !item.verified);
-  if (!user) return null;
+  if (!user || user.malicious) return null;
   const verificationToken = generateVerificationToken();
   user.verificationTokenHash = crypto.createHash("sha256").update(verificationToken).digest("hex");
   user.verificationToken = null;
@@ -78,9 +78,10 @@ const findUserByEmail = email => {
 const findUserByOAuthId = (provider, providerId) =>
   Object.values(loadUsers()).find(user => user[`${provider}Id`] === providerId) || null;
 
-const registerOAuthUser = (provider, providerId, email, name, photo) => {
+const registerOAuthUser = (provider, providerId, email, name, photo, ipHash = null) => {
   const existing = findUserByOAuthId(provider, providerId);
   if (existing) {
+    if (existing.malicious) throw new Error("This account has been restricted. Contact the site administrator.");
     existing.updatedAt = new Date().toISOString();
     const users = loadUsers(); users[existing.id] = existing; saveUsers(users);
     return existing;
@@ -88,7 +89,7 @@ const registerOAuthUser = (provider, providerId, email, name, photo) => {
   if (findUserByEmail(email)) {
     throw new Error("An account with this email already exists. Sign in using its existing verification method.");
   }
-  const user = registerUser(email, name, "", provider);
+  const user = registerUser(email, name, "", provider, ipHash);
   user[`${provider}Id`] = providerId;
   user.photo = photo;
   user.verified = true;
@@ -99,5 +100,40 @@ const registerOAuthUser = (provider, providerId, email, name, photo) => {
   return user;
 };
 
-const listVerifiedUsers = () => Object.values(loadUsers()).filter(user => user.verified);
-module.exports = { registerUser, verifyUserByToken, findUserByEmail, findUserByOAuthId, registerOAuthUser, listVerifiedUsers, loadUsers, rotateVerificationToken };
+
+const markUserMalicious = (id, reason) => {
+  const users = loadUsers();
+  const user = users[id];
+  if (!user) return null;
+  user.malicious = true;
+  user.maliciousAt = new Date().toISOString();
+  user.maliciousReason = String(reason || "Marked malicious by administrator").trim().slice(0, 240);
+  user.verificationToken = null;
+  user.verificationTokenHash = null;
+  user.verificationExpiresAt = null;
+  user.updatedAt = new Date().toISOString();
+  saveUsers(users);
+  return user;
+};
+const clearUserMalicious = id => {
+  const users = loadUsers();
+  const user = users[id];
+  if (!user) return null;
+  user.malicious = false;
+  user.maliciousAt = null;
+  user.maliciousReason = null;
+  user.updatedAt = new Date().toISOString();
+  saveUsers(users);
+  return user;
+};
+const removeUser = id => {
+  const users = loadUsers();
+  if (!users[id]) return null;
+  const removed = users[id];
+  delete users[id];
+  saveUsers(users);
+  return removed;
+};
+
+const listVerifiedUsers = () => Object.values(loadUsers()).filter(user => user.verified && !user.malicious);
+module.exports = { registerUser, verifyUserByToken, findUserByEmail, findUserByOAuthId, registerOAuthUser, listVerifiedUsers, loadUsers, rotateVerificationToken, markUserMalicious, clearUserMalicious, removeUser };
