@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>VeriSecurify | Demo Lab</title><link rel="stylesheet" href="/demo-style.css"></head>
+<body><header><a href="/" class="brand"><span>V</span> VeriSecurify</a><nav><a href="/">User portal</a><a href="/admin">Admin console</a></nav></header>
+<main><section class="hero"><p class="eyebrow">INTERACTIVE SANDBOX</p><h1>Security Demo Lab</h1><p>Generate safe, synthetic activity and watch it appear in the admin console. No real accounts, external targets, or attack traffic are involved.</p><span class="sandbox">● ISOLATED DEMO EVENTS</span></section>
+<section class="grid"><article class="intro"><p class="eyebrow">TRY THE PLATFORM</p><h2>Simulate security signals</h2><p>Each action creates a labeled demo event. Open the admin console to inspect the event timeline and dashboard counters.</p><a href="/admin" class="link-button">Open admin console ↗</a></article>
+<article class="action-card"><div class="icon">＋</div><h3>Registration event</h3><p>Simulate a new account registration.</p><button data-action="registration">Create demo event</button></article>
+<article class="action-card"><div class="icon">✓</div><h3>Verification event</h3><p>Simulate a successful verification.</p><button data-action="verification">Create demo event</button></article>
+<article class="action-card"><div class="icon">⌁</div><h3>Rate-limit alert</h3><p>Record a simulated rate-limit warning.</p><button data-action="rate_limit">Create demo alert</button></article>
+<article class="action-card"><div class="icon">⌕</div><h3>Request check</h3><p>Record a simulated request security check.</p><button data-action="request_check">Run demo check</button></article></section>
+<section class="result"><p class="eyebrow">ACTIVITY FEEDBACK</p><h2>Latest result</h2><pre id="result">Choose an action above to generate your first demo event.</pre></section>
+<p class="disclaimer">Demo events are synthetic and stored separately from user registrations. This sandbox does not test external websites.</p></main><script src="/demo.js" defer></script></body></html>
